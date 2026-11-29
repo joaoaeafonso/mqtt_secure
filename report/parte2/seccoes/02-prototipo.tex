@@ -28,7 +28,7 @@ A Figura~\ref{fig:arquitetura} mostra onde corre cada parte na campanha.
       dupla/.style={{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, iscte},
       controlo/.style={-{Stealth[length=1.6mm]}, densely dashed, cinza},
       nota/.style={font=\scriptsize, text=cinza, align=center}]
-    % --- computador de secretária
+    % --- desktop
     \node[proc, text width=3.1cm] (s1) at (1.75, 0.9)
       {Agente de sensores 1\\\scriptsize 25 sensores e atuadores};
     \node[proc, text width=3.1cm] (s2) at (1.75, -0.4)
@@ -37,7 +37,7 @@ A Figura~\ref{fig:arquitetura} mostra onde corre cada parte na campanha.
     \node[proc, text width=3.1cm, draw=mau] (atk) at (1.75, -2.3)
       {Agente atacante\\\scriptsize estranho ou dispositivo\\comprometido};
     \node[maquina, fit=(s1)(s2)(env)(atk)] (pc) {};
-    \node[rotulo] at (pc.north west) {Computador de secretária};
+    \node[rotulo] at (pc.north west) {\emph{Desktop}};
     % --- Raspberry Pi 5
     \node[proc, text width=2.1cm, fill=iscte!10] (brk) at (6.25, 0.9)
       {\emph{Broker}\\Mosquitto 2.0};

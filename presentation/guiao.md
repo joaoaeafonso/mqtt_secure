@@ -1,6 +1,6 @@
 # Guião da apresentação em vídeo — Projeto SRSI, Parte 2
 
-Duração-alvo: **cerca de 12 min**, com 3 min de folga para o máximo de 15.
+Duração-alvo: **cerca de 12 min 20 s**, com mais de 2 min de folga para o máximo de 15.
 
 Ficheiros nesta pasta:
 
@@ -15,8 +15,8 @@ Todos os números dos diapositivos vêm do relatório da Parte 2 (`report/parte2
 campanha `pi5-20261113`). As falas usam os mesmos números; **se mudarem um, mudem também o
 outro**.
 
-Para trocar quem apresenta um diapositivo, mudem o nome aqui e o atributo `data-speaker` da
-`<section>` correspondente em `slides.html`, e voltem a gerar o PDF.
+Os nomes de quem apresenta não aparecem nos diapositivos: estão só neste guião (e, para
+referência, no atributo `data-speaker` de cada `<section>` em `slides.html`).
 
 ---
 
@@ -24,14 +24,14 @@ Para trocar quem apresenta um diapositivo, mudem o nome aqui e o atributo `data-
 
 | Quem | Diapositivos | Partes | Tempo |
 |---|---|---|---|
-| **Rodrigo Gorjão** | 1–4 e 15 | abertura, problema, Parte 1, arquitetura; conclusões | 2:20 + 0:40 |
-| **João Tendeiro** | 5–7 | protótipo, configurações, método | 1:45 |
-| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:05 |
-| **Jossivalter Leal** | 10–14 | custo, débito, critério, hipóteses, validação | 3:05 |
-| | | **Total** | **≈ 11:55** |
+| **Rodrigo Gorjão** | 1–4 e 15 | abertura, problema, Parte 1, arquitetura; conclusões | 2:15 + 0:45 |
+| **João Tendeiro** | 5–7 | protótipo, configurações, método | 1:55 |
+| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:15 |
+| **Jossivalter Leal** | 10–14 | custo, débito, critério, hipóteses, validação | 3:10 |
+| | | **Total** | **≈ 12:20** |
 
-Ritmo de referência: cerca de 130 palavras por minuto; as falas foram escritas para esse
-ritmo. Se, num ensaio, alguém passar mais de 10 s do seu tempo, cortem uma frase, não acelerem.
+Ritmo de referência: cerca de 130 palavras por minuto. Os tempos acima foram medidos pelo número
+de palavras de cada fala a esse ritmo; a demonstração inclui as esperas do painel. Se, num ensaio, alguém passar mais de 10 s do seu tempo, cortem uma frase, não acelerem.
 
 ---
 
@@ -87,7 +87,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 ### 2 · O problema — Rodrigo Gorjão — 0:40
 
-**Mostrar:** o diagrama, da esquerda para a direita; depois as três caixas vermelhas.
+**Mostrar:** o diagrama, da esquerda para a direita (um túnel TLS em cada salto, e a mensagem
+em claro dentro do *broker*); depois as três caixas vermelhas.
 
 > O MQTT liga sensores e atuadores através de um *broker*, mas não protege as mensagens: deixa
 > a segurança ao TLS e ao *broker*. O TLS protege cada ligação, não a mensagem. O *broker* vê
@@ -96,7 +97,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 > passa o perímetro. A pergunta é: que proteção dá cada mecanismo, quanto custa, e que
 > combinação compensa num dispositivo modesto?
 
-### 3 · Da revisão ao plano — Rodrigo Gorjão — 0:30
+### 3 · Da revisão ao plano — Rodrigo Gorjão — 0:25
 
 > Na primeira parte, a revisão sistemática levou-nos de 3 706 registos a 17 estudos e 5
 > revisões, e a uma lacuna, a L5: nenhum estudo mede, no mesmo ensaio, quanto custa cada
@@ -105,7 +106,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 ### 4 · Arquitetura — Rodrigo Gorjão — 0:55
 
-**Mostrar:** a coluna da esquerda e, depois, a sequência da direita, de cima para baixo.
+**Mostrar:** em cima, o perímetro e o envelope campo a campo; em baixo, o caminho do recetor,
+da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 
 > No perímetro, o *broker*: TLS 1.3 com autenticação mútua, palavras-passe, ACL por cliente e
 > limites de ligações. Por cima, um envelope fim-a-fim, dentro da própria mensagem MQTT: 25
@@ -119,7 +121,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 >
 > Passo ao João Tendeiro.
 
-### 5 · O protótipo — João Tendeiro — 0:40
+### 5 · O protótipo — João Tendeiro — 0:50
 
 > O protótipo tem três partes:
 > - uma biblioteca em C++23, em que cada camada é um elemento de uma cadeia que se liga e
@@ -140,10 +142,10 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 > camada à anterior, e a diferença entre vizinhas dá o custo dessa camada. K8 tem tudo, com
 > AES-GCM. K9 troca-o por assinaturas e K11 por ChaCha20. K10 é o envelope sem TLS.
 
-### 7 · Bancada e campanha — João Tendeiro — 0:40
+### 7 · Benchmark e campanha — João Tendeiro — 0:40
 
 > O *broker* e o *gateway* correm num Raspberry Pi 5; os 50 sensores e o atacante, num
-> computador de secretária, ligados por Ethernet. A campanha correu quase cinco horas sem
+> desktop, ligados por Ethernet. A campanha correu quase cinco horas sem
 > intervenção:
 > - 120 execuções de custo, em ordem aleatória;
 > - três subidas de carga por configuração;
@@ -151,8 +153,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 > - 39 cenários, cada um com um controlo negativo: o mesmo ataque sem a defesa, que tem de ter
 >   sucesso.
 >
-> Os parâmetros do critério foram fixados antes da campanha, e repetimos tudo num computador de
-> secretária, como referência.
+> Os parâmetros do critério foram fixados antes da campanha, e repetimos tudo num desktop, sozinho,
+> como referência.
 >
 > Passo ao João Afonso.
 
@@ -166,7 +168,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 **Partilhar a janela do browser.** O passo a passo está na secção seguinte.
 
-### 9 · Proteção — João Afonso — 0:45
+### 9 · Proteção — João Afonso — 0:55
 
 **Voltar ao PDF.**
 
@@ -198,11 +200,12 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 >
 > Quanto ao *hardware*: com AES em *hardware*, o AES-GCM é o mais barato. Sem ele, fica sete
 > vezes mais caro a 4 KiB, e o ChaCha20 passa a custar quatro vezes menos. A regra repete-se no
-> computador de secretária.
+> desktop.
 
 ### 12 · Critério e recomendação — Jossivalter Leal — 0:45
 
-**Mostrar:** a linha tracejada no gráfico, de K10 a K8; depois a caixa azul.
+**Mostrar:** no gráfico, a linha tracejada de K10 a K8 e o troço de K5 para K8; depois, à
+direita, os quatro filtros do critério, de cima para baixo, até K8 e K9.
 
 > Juntamos a proteção e o custo com o critério da Parte 1. Na telemetria, a fronteira de Pareto
 > tem três pontos, K10, K5 e K8, e de K5 para K8 a proteção sobe 27 pontos quase sem custo.
@@ -211,7 +214,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 > débito necessário. Sem AES em *hardware*, K11. A escolha não muda com outros pesos nem na outra
 > plataforma, e confirma a recomendação da Parte 1.
 
-### 13 · Hipóteses — Jossivalter Leal — 0:40
+### 13 · Hipóteses — Jossivalter Leal — 0:45
 
 > As hipóteses:
 > - **H1, H2 e H3 confirmam-se.** O envelope custa pouco, com uma ressalva no débito; as
@@ -232,7 +235,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 >
 > Passo ao Rodrigo.
 
-### 15 · Conclusões — Rodrigo Gorjão — 0:40
+### 15 · Conclusões — Rodrigo Gorjão — 0:45
 
 > Em resumo: as camadas baratas são as que travam um dispositivo comprometido, e custam cerca de
 > 2 microssegundos por mensagem. O transporte e o envelope custam o mesmo e protegem de coisas
