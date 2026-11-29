@@ -44,7 +44,7 @@ as ordens exigem ainda validade, restrição chave--tópico e prova de origem.
 
 \begin{itemize}[leftmargin=*]
   \item \textbf{Telemetria não sensível e telemetria sensível.} As configurações
-    admissíveis são as mesmas nos dois casos (K5 a K8, K10 e K11; a
+    admissíveis e exequíveis são as mesmas nos dois casos (K5 a K8, K10 e K11; a
     confidencialidade exigida pela telemetria sensível é dada pelo modo de cifra,
     que todas usam). K9 cumpre os requisitos da telemetria não sensível mas não é
     exequível: sustenta 5\,000~mensagens/s, metade de $R_{\text{alvo}}$. A
@@ -72,5 +72,5 @@ ou na latência p99, $c^*$ continua a ser K8 para a telemetria e K9 para as
 ordens. Só com todo o peso nos octetos por mensagem ou no débito máximo é que K8 e
 K11 empatam, porque têm o mesmo envelope e saturam no mesmo patamar. A ordem das
 configurações com $S = 1$ é sempre a mesma, porque K8 não é pior do que K11 em
-nenhuma métrica de custo, e K9 é a mais cara em processador, latência, octetos e
+nenhuma métrica de custo para além do ruído, e K9 é a mais cara em processador, latência, octetos e
 débito.

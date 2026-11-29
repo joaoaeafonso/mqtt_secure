@@ -49,13 +49,16 @@ o envelope não se observa com a resolução da subida de carga.}
 pouco: 7,2~$\mu$s de processador e 25~$\mu$s de latência mediana, duas mil vezes menos
 do que $L_{\max}$ e menos do que a latência de qualquer rede sem fios típica da
 IoT. Mas, nesta rede local cablada, a latência é tão baixa que o envelope
-representa 17\,\% do p50 de K1, e reduz o débito máximo em 25\,\%. A hipótese
-vale para a latência; para o débito, o envelope não é desprezável.
+representa 17\,\% do p50 de K1, e o débito máximo desce de 40\,000 para
+30\,000~mensagens/s (dois patamares da subida; numa das subidas, K1 e K3
+sustentaram ambos 35\,000, e no computador de secretária a diferença não se
+observa). A hipótese vale para a latência; para o débito, o envelope pode não ser
+desprezável num processador como o do Raspberry~Pi.
 
 \paragraph{H4 (refutada \texorpdfstring{\protect\novo{para ligações duradouras}}{para ligações duradouras}).} A negociação TLS com
 autenticação mútua custa 3,4~ms de processador a mais por ligação, mas o TLS custa
-também 7,9~$\mu$s por mensagem, tanto como o envelope inteiro (7,2~$\mu$s), e é o
-que mais reduz o débito máximo (de 60\,000 para 40\,000~mensagens/s). \novo{A
+também 7,9~$\mu$s por mensagem, tanto como o envelope inteiro (7,2~$\mu$s), e reduz o
+débito máximo de 60\,000 para 40\,000~mensagens/s (K0$\to$K1). \novo{A
 negociação equivale a cerca de 430 mensagens (3,4~ms / 7,9~$\mu$s): a
 1\,000~mensagens/s, o \emph{gateway} ultrapassa-a em menos de meio segundo, e um
 sensor a 10~Hz em 43~s. Em ligações duradouras, como as deste trabalho, o custo do

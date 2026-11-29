@@ -80,7 +80,7 @@ patamar da mediana; a Figura~\ref{fig:saturacao} mostra a latência p99 ao longo
 subida.} Em todas as configurações, o que limita primeiro é o processador do
 \emph{gateway}: no patamar seguinte, o seu processo chega a 93--100\,\% de um núcleo
 (a cadeia de camadas corre numa só linha de execução), enquanto o \emph{broker}
-fica entre 15 e 80\,\%. K0 sustenta 60\,000~mensagens/s, o transporte desce para
+fica entre 14 e 83\,\%. K0 sustenta 60\,000~mensagens/s, o transporte desce para
 40\,000, as configurações com envelope AES ficam entre 25\,000 e 35\,000 e K9 fica
 em 5\,000~mensagens/s, metade de $R_{\text{alvo}}$ da telemetria. Os patamares são
 discretos (passos de 5\,000~mensagens/s entre 400 e 800 por sensor): uma
@@ -223,10 +223,11 @@ sustentado, o \emph{gateway} e o \emph{broker} estão ambos perto de um núcleo
 (85 a 105\,\%), exceto em K9 (\emph{gateway} a 93\,\%, \emph{broker} a 17\,\%).
 
 O salto de latência da Secção~\ref{sec:saturacao} também aparece aqui, sem rede
-física no caminho, um patamar mais acima: a 500~mensagens/s por sensor, o p50 de
-K0 e de K8 passa de 0,2~ms para cerca de 28~ms, com o \emph{gateway} a 43 e
-55\,\%. Também em K9 o p50 da subida fica em 3 a 4~ms desde o primeiro patamar,
-contra um p99 de 0,47~ms nas execuções de custo. Nos dois casos, a origem
+física no caminho, um patamar mais acima: a 500~mensagens/s por sensor, o p99 de
+K0 e de K8 passa de 0,1--0,25~ms para cerca de 28~ms, com o \emph{gateway} a 43 e
+55\,\%, e o p50 sobe no patamar seguinte, para cerca de 8,7~ms. Também em K9 o
+p99 da subida fica entre 2,6 e 4,9~ms desde o primeiro patamar (p50 de 0,9 a
+1,8~ms), contra 0,47~ms nas execuções de custo. Nos dois casos, a origem
 continua por determinar.
 
 \paragraph{Proteção e recomendação.} As três repetições da matriz de ataques dão,
