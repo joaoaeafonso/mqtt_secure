@@ -20,9 +20,9 @@ A 1\,000~mensagens/s, as configurações formam quatro grupos
 (K10) ficam a meio: 31,9 e 35,2~$\mu$s, p99 de 220 e 224~$\mu$s. As
 configurações com transporte e envelope AES-GCM (K2 a K8 e K11) formam um só
 grupo, entre 39,1 e 42,6~$\mu$s e com p99 entre 257 e 269~$\mu$s; dentro dele,
-as diferenças são de 1 a 3~$\mu$s e quase todas cabem no ruído. K9, com
+as diferenças são de até 3,5~$\mu$s e quase todas cabem no ruído. K9, com
 assinaturas Ed25519, está isolada: 192,6~$\mu$s por mensagem, oito vezes K0, e p99
-de 726~$\mu$s. Mesmo em K9, a latência continua abaixo de 1~ms, cinquenta vezes
+de 726~$\mu$s. Mesmo em K9, a latência continua abaixo de 1~ms, cerca de setenta vezes
 menos do que $L_{\max}$; à carga nominal, o custo de todas as configurações é
 pequeno em termos absolutos, e o que as separa é o débito máximo
 (Secção~\ref{sec:saturacao}).
@@ -64,7 +64,7 @@ investigada. Para a latência, nenhuma das interações se distingue do ruído.
 \label{sec:saturacao}
 
 \paragraph{Tamanho.} No nível~1 (Tabela~\ref{tab:microbench}), sem rede, o custo de
-K0 quase não depende do tamanho (0,8~$\mu$s a 16~B, 7,1~$\mu$s a 64~KiB). Com AES
+K0 cresce pouco com o tamanho, em valor absoluto (0,8~$\mu$s a 16~B, 7,1~$\mu$s a 64~KiB). Com AES
 em \emph{hardware}, o envelope AES-GCM (K3) custa 5,6~$\mu$s a 16~B, 6,0 a 256~B,
 13,0 a 4~KiB e 118~$\mu$s a 64~KiB: até alguns KiB, domina a parte fixa do
 envelope, e só acima disso o custo passa a crescer com o tamanho. A assinatura
@@ -124,7 +124,7 @@ O Cortex-A76 do Raspberry~Pi~5 tem as extensões criptográficas ARMv8, e o
 OpenSSL usa-as para o AES e o GHASH. Sem elas, só com NEON
 (\texttt{OPENSSL\_armcap=1}), o envelope AES-GCM (K3) passa de 5,6 para 7,5~$\mu$s
 a 16~B, de 6,0 para 12,4 a 256~B e de 13,0 para 88~$\mu$s a 4~KiB, sete vezes
-mais. O ChaCha20-Poly1305 (K11) quase não depende das extensões (6,9 a 7,6~$\mu$s
+mais. O ChaCha20-Poly1305 (K11) quase não depende das extensões (7,0 a 7,6~$\mu$s
 a 16~B; 21,7 a 22,4~$\mu$s a 4~KiB), porque usa NEON; só sem NEON
 (\texttt{OPENSSL\_armcap=0}) chega a 38~$\mu$s a 4~KiB.
 
