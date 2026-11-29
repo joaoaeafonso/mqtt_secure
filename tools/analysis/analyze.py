@@ -200,6 +200,16 @@ def tex_escape(text: str) -> str:
             .replace("%", "\\%").replace("&", "\\&").replace("#", "\\#"))
 
 
+def platform_where(c: "Campaign") -> str:
+    """' no Raspberry~Pi~5' / ' no AMD Ryzen 7 3700X' for table captions, from the manifest."""
+    cpu_name = c.manifest.get("platform", {}).get("cpu", "")
+    if not cpu_name:
+        return ""
+    if "Raspberry Pi 5" in cpu_name:
+        return " no Raspberry~Pi~5"
+    return f" no {tex_escape(re.sub(r' \d+-Core Processor$', '', cpu_name))}"
+
+
 def tex_table_lines(caption: str, label: str, header: list[str], rows: list[list[str]],
                     spec: str | None = None, size: str = "small") -> list[str]:
     spec = spec or "l" + "r" * (len(header) - 1)
@@ -310,7 +320,7 @@ def summary(c: Campaign, out: Path) -> dict:
                     cells.append(fmt_ci(*v) if v else "--")
                 body.append(cells)
             lines += tex_table_lines(
-                f"Custo por configuração ({what}): mediana e IC 95\\,\\% por "
+                f"Custo por configuração{platform_where(c)} ({what}): mediana e IC 95\\,\\% por "
                 f"\\emph{{bootstrap}} sobre as execuções"
                 + (f" ({tex_escape(c.ctx_label(ctx))})." if c.factors else "."),
                 f"tab:resumo{part}{suffix}", ["Config."] + [lbl for _, lbl in shown], body,
@@ -464,13 +474,10 @@ def saturation(c: Campaign, out: Path) -> None:
                      " / ".join(fmt(num(r["delivered_msg_s"])) for r in reps),
                      cpu("gw_cpu_pct"), cpu("broker_cpu_pct")])
     lmax_txt = f" e p99 até {fmt(l_max / 1000, 0)}~ms" if l_max else ""
-    cpu_name = c.manifest.get("platform", {}).get("cpu", "")
-    where = (" no Raspberry~Pi~5" if "Raspberry Pi 5" in cpu_name
-             else f" no {tex_escape(re.sub(r' \d+-Core Processor$', '', cpu_name))}"
-             if cpu_name else "")
+    where = platform_where(c)
     tex_table(out / "saturation.tex",
               f"Débito máximo sustentado{where} (perda inferior a 1\\,\\%"
-              f"{lmax_txt}): mediana e máximo de cada uma das subidas de carga, e "
+              f"{lmax_txt}): mediana das três subidas de carga e valor de cada uma, e "
               "processador do \\emph{gateway} e do \\emph{broker} (\\% de um núcleo) no "
               "patamar da mediana, nas subidas que o sustentaram (fonte: "
               "\\texttt{saturation.csv}).",
@@ -628,7 +635,7 @@ def criterion(c: Campaign, out: Path, table: dict, scores: dict[str, float]) -> 
                 + f" mensagens/s; $L_{{\\max}} = {l_max / 1000:g}$~ms." + note)
         tex_table(out / "criterion.tex",
                   "Proteção $S(c)$, custo $\\operatorname{custo}(c)$, exequibilidade e fronteira "
-                  "de Pareto por caso de uso (T telemetria não sensível, TS telemetria sensível, "
+                  f"de Pareto{platform_where(c)} por caso de uso (T telemetria não sensível, TS telemetria sensível, "
                   "O ordens; * configuração recomendada $c^*$)." + note,
                   "tab:criterio", ["Config.", "$S(c)$", "Custo", "Exequível", "Pareto"], body,
                   "lrrcl")

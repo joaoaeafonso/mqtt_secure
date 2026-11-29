@@ -154,8 +154,8 @@ mensagens retidas na sobrecarga chegavam à configuração seguinte, que as reje
 (outra chave, outro limite de débito) como se fossem tráfego dela.
 
 A campanha foi precedida de três pilotos (quatro configurações, três repetições,
-15~s), que serviram para fixar os patamares de carga e $R_{\text{alvo}}$ e para
-validar o próprio instrumento: o primeiro revelou latências negativas (a deriva
+15~s), que serviram para fixar os patamares de carga, para confirmar os parâmetros
+do critério (Secção~\ref{sec:parametros}) e para validar o próprio instrumento: o primeiro revelou latências negativas (a deriva
 dos relógios, corrigida com a estimação descrita acima) e o segundo a
 contaminação entre patamares (corrigida com a espera). Os dados dos pilotos não são
 resultados e não entram nas tabelas. Os intervalos
@@ -199,9 +199,12 @@ resumo criptográfico fica no registo do ambiente.
     atuadores, até 10 por segundo cada. Daí $R_{\text{alvo}} = 10\,000$~mensagens/s
     para a telemetria (os dois casos de uso) e $R_{\text{alvo}} = 1\,000$~mensagens/s
     para as ordens, com $L_{\max} = 50$~ms, um limite de tempo real não estrito
-    adequado à supervisão e ao controlo. Os pilotos serviram apenas para confirmar
-    que nenhum dos valores coincide com o limite de uma configuração, onde o
-    veredicto mudaria de uma repetição para outra.
+    adequado à supervisão e ao controlo. Os pilotos serviram para confirmar que
+    nenhum dos valores coincide com o limite de uma configuração, onde o veredicto
+    mudaria de uma repetição para outra, e que $L_{\max}$ fica acima do salto de
+    latência que neles apareceu a 300--400~mensagens/s por sensor (p99 de 20 a
+    27~ms): com um limite mais apertado, o débito máximo dependeria desse salto, e
+    não da perda.
 \end{itemize}
 
 \subsection{Desvios ao plano}
