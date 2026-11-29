@@ -176,6 +176,22 @@
   .flow .ar { display: flex; align-items: center; justify-content: center; color: var(--grey); font-size: 15px; }
   .flow .rej { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; color: #be1e2d;
                text-align: center; margin-top: 8px; line-height: 1.4; white-space: nowrap; overflow: visible; }
+
+  /* diapositivo 12: os filtros do critério */
+  .crit { width: 100%; border-collapse: separate; border-spacing: 0 7px; font-size: 15px; }
+  .crit th { font-size: 13.5px; color: var(--grey); font-weight: 700; text-align: left; padding: 0 10px 2px; }
+  .crit td { background: var(--light); padding: 9px 10px; line-height: 1.3; vertical-align: middle; color: #1d2733; }
+  .crit td:first-child { border-radius: 6px 0 0 6px; font-weight: 700; color: var(--navy); width: 31%; white-space: nowrap; }
+  .crit td:last-child { border-radius: 0 6px 6px 0; }
+  .crit td small { color: var(--grey); font-size: 12.5px; }
+  .crit td .n { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--navy);
+                color: #fff; font-size: 13px; text-align: center; line-height: 22px; margin-right: 6px; }
+  .crit tr.best td { background: var(--navy); color: #fff; font-size: 17px; }
+  .crit tr.best td:first-child { color: #fff; }
+  .crit tr.best td .n { background: #fff; color: var(--navy); }
+  .notes3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 14px; }
+  .notes3 > div { background: var(--light); border-radius: 6px; padding: 12px 16px; font-size: 15px; line-height: 1.35; }
+  .notes3 b { color: var(--navy); }
 </style>
 </head>
 <body>
@@ -423,7 +439,7 @@
 
 <!-- 7 ─────────────────────────────────────────────── Método -->
 <section class="slide" data-speaker="João Tendeiro">
-  <header><div class="kicker">Método</div><h2>Bancada e campanha</h2></header>
+  <header><div class="kicker">Método</div><h2>Benchmark e campanha</h2></header>
   <svg width="1152" height="160" viewBox="0 0 1152 160">
     <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003366"/></marker></defs>
     <rect x="0" y="10" width="430" height="140" rx="8" fill="#ebf1f8" stroke="#003366"/>
@@ -549,26 +565,25 @@
 <!-- 12 ─────────────────────────────────────────────── Critério -->
 <section class="slide" data-speaker="Jossivalter Leal">
   <header><div class="kicker">Resultados · QP5</div><h2>Critério de escolha e recomendação</h2></header>
-  <div class="cols c2">
+  <div class="cols" style="height:auto; gap:24px; grid-template-columns: 0.92fr 1.08fr">
     <div>
       <div id="pareto"></div>
-      <p class="muted" style="font-size:14px; margin-top:2px">Telemetria: configurações admissíveis e exequíveis. Custo normalizado por K0 (processador e p99 com peso 0,4 cada).</p>
+      <p class="muted" style="font-size:13.5px; margin-top:0">Telemetria: configurações que cumprem os requisitos e são exequíveis. Custo normalizado por K0 (processador e p99 com peso 0,4 cada).</p>
     </div>
     <div>
-      <div class="box navy">
-        <h3>Recomendação</h3>
-        <p style="font-size:20px; line-height:1.45; margin:0">
-          <b>Telemetria → K8</b>: S = 1, 30 000 msg/s, p99 de 0,26 ms<br>
-          <b>Ordens a atuadores → K9</b>: a única com prova de origem; sustenta 5× o necessário<br>
-          <b>Sem AES em hardware → K11</b></p>
-      </div>
-      <ul class="b small" style="margin-top:20px">
-        <li>Na fronteira, de K5 para K8 a proteção sobe 27 pontos quase sem custo (0,14 por unidade de S).</li>
-        <li>K9 não serve para a telemetria: 5 000 msg/s, metade dos 10 000 exigidos.</li>
-        <li>Não muda com outros pesos, nem no desktop.</li>
-        <li class="em">Confirma a recomendação da Parte 1.</li>
-      </ul>
+      <table class="crit">
+        <tr><th></th><th>Telemetria</th><th>Ordens a atuadores</th></tr>
+        <tr><td><span class="n">1</span>Requisitos</td><td>K5–K8, K10, K11<br><small>(+ K9, se não sensível)</small></td><td>só K9<br><small>a única com prova de origem</small></td></tr>
+        <tr><td><span class="n">2</span>Exequíveis<br><small style="font-weight:400; margin-left:28px">débito alvo, p99 ≤ 50 ms</small></td><td>sai K9: 5 000 msg/s<br><small>para 10 000 exigidas</small></td><td>K9<br><small>5 000 msg/s para 1 000</small></td></tr>
+        <tr><td><span class="n">3</span>Fronteira de Pareto</td><td>K10 · K5 · K8</td><td>K9</td></tr>
+        <tr class="best"><td><span class="n">4</span>S máximo, menor custo</td><td><b>K8</b><br><span style="font-size:13.5px; white-space:nowrap">30 000 msg/s · p99 0,26 ms</span></td><td><b>K9</b></td></tr>
+      </table>
     </div>
+  </div>
+  <div class="notes3">
+    <div><b>Sem AES em hardware → K11</b>: aí o AES-GCM custa 4× o ChaCha20 a 4 KiB.</div>
+    <div><b>Robusta:</b> o mesmo c* nos testes de sensibilidade aos pesos, e no desktop.</div>
+    <div><b>Confirma a recomendação da Parte 1:</b> K8 para a telemetria e K9 para as ordens.</div>
   </div>
   <footer></footer>
 </section>
@@ -834,14 +849,14 @@
   const par = document.getElementById("pareto");
   if (par) {
     const pts = [
-      { k: "K10", c: 1.4016, s: .6364, front: true, dx: 14, dy: 5 },
+      { k: "K10", c: 1.4016, s: .6364, front: true, dx: -14, dy: 26 },
       { k: "K5", c: 1.7592, s: .7273, front: true, dx: -38, dy: 5 },
       { k: "K6", c: 1.7985, s: .8182, dx: -38, dy: 5 },
       { k: "K7", c: 1.806, s: .8182, dx: 10, dy: 5 },
       { k: "K8 = c*", c: 1.7979, s: 1, front: true, best: true, dx: -78, dy: 5 },
       { k: "K11", c: 1.8388, s: 1, dx: 10, dy: 5 },
     ];
-    const W = 560, H = 380, L = 64, R = 24, T = 18, B = 52;
+    const W = 520, H = 360, L = 64, R = 20, T = 16, B = 50;
     const cx = c => L + (W - L - R) * (c - 1.3) / (2.0 - 1.3);
     const sy = s => T + (H - T - B) * (1 - (s - 0.5) / 0.55);
     const s = svg(W, H);
@@ -869,6 +884,11 @@
       s.append(el("text", { x: cx(p.c) + p.dx, y: sy(p.s) + p.dy, "font-size": 15, "font-weight": 700,
                             fill: p.best ? "#003366" : "#1d2733" }, p.k));
     });
+    // o troço K5 → K8: quase toda a proteção que falta, quase sem custo
+    s.append(el("text", { x: cx(1.775) - 12, y: sy(0.905), "text-anchor": "end", "font-size": 14, fill: "#0070c0",
+                          "font-weight": 700 }, "+0,27 de S"));
+    s.append(el("text", { x: cx(1.775) - 12, y: sy(0.905) + 18, "text-anchor": "end", "font-size": 14, fill: "#0070c0",
+                          "font-weight": 700 }, "por +0,04 de custo"));
     // K9 fora do eixo
     s.append(el("text", { x: W - R - 4, y: sy(0.56), "text-anchor": "end", "font-size": 14, fill: "#be1e2d",
                           "font-weight": 700 }, "K9: custo 5,91 (fora do eixo),"));

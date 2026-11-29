@@ -1,6 +1,6 @@
 # Guião da apresentação em vídeo — Projeto SRSI, Parte 2
 
-Duração-alvo: **cerca de 12 min**, com 3 min de folga para o máximo de 15.
+Duração-alvo: **cerca de 12 min 20 s**, com mais de 2 min de folga para o máximo de 15.
 
 Ficheiros nesta pasta:
 
@@ -24,14 +24,14 @@ referência, no atributo `data-speaker` de cada `<section>` em `slides.html`).
 
 | Quem | Diapositivos | Partes | Tempo |
 |---|---|---|---|
-| **Rodrigo Gorjão** | 1–4 e 15 | abertura, problema, Parte 1, arquitetura; conclusões | 2:20 + 0:40 |
-| **João Tendeiro** | 5–7 | protótipo, configurações, método | 1:45 |
-| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:05 |
-| **Jossivalter Leal** | 10–14 | custo, débito, critério, hipóteses, validação | 3:05 |
-| | | **Total** | **≈ 11:55** |
+| **Rodrigo Gorjão** | 1–4 e 15 | abertura, problema, Parte 1, arquitetura; conclusões | 2:15 + 0:45 |
+| **João Tendeiro** | 5–7 | protótipo, configurações, método | 1:55 |
+| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:15 |
+| **Jossivalter Leal** | 10–14 | custo, débito, critério, hipóteses, validação | 3:10 |
+| | | **Total** | **≈ 12:20** |
 
-Ritmo de referência: cerca de 130 palavras por minuto; as falas foram escritas para esse
-ritmo. Se, num ensaio, alguém passar mais de 10 s do seu tempo, cortem uma frase, não acelerem.
+Ritmo de referência: cerca de 130 palavras por minuto. Os tempos acima foram medidos pelo número
+de palavras de cada fala a esse ritmo; a demonstração inclui as esperas do painel. Se, num ensaio, alguém passar mais de 10 s do seu tempo, cortem uma frase, não acelerem.
 
 ---
 
@@ -97,7 +97,7 @@ em claro dentro do *broker*); depois as três caixas vermelhas.
 > passa o perímetro. A pergunta é: que proteção dá cada mecanismo, quanto custa, e que
 > combinação compensa num dispositivo modesto?
 
-### 3 · Da revisão ao plano — Rodrigo Gorjão — 0:30
+### 3 · Da revisão ao plano — Rodrigo Gorjão — 0:25
 
 > Na primeira parte, a revisão sistemática levou-nos de 3 706 registos a 17 estudos e 5
 > revisões, e a uma lacuna, a L5: nenhum estudo mede, no mesmo ensaio, quanto custa cada
@@ -121,7 +121,7 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 >
 > Passo ao João Tendeiro.
 
-### 5 · O protótipo — João Tendeiro — 0:40
+### 5 · O protótipo — João Tendeiro — 0:50
 
 > O protótipo tem três partes:
 > - uma biblioteca em C++23, em que cada camada é um elemento de uma cadeia que se liga e
@@ -142,7 +142,7 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 > camada à anterior, e a diferença entre vizinhas dá o custo dessa camada. K8 tem tudo, com
 > AES-GCM. K9 troca-o por assinaturas e K11 por ChaCha20. K10 é o envelope sem TLS.
 
-### 7 · Bancada e campanha — João Tendeiro — 0:40
+### 7 · Benchmark e campanha — João Tendeiro — 0:40
 
 > O *broker* e o *gateway* correm num Raspberry Pi 5; os 50 sensores e o atacante, num
 > desktop, ligados por Ethernet. A campanha correu quase cinco horas sem
@@ -168,7 +168,7 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 
 **Partilhar a janela do browser.** O passo a passo está na secção seguinte.
 
-### 9 · Proteção — João Afonso — 0:45
+### 9 · Proteção — João Afonso — 0:55
 
 **Voltar ao PDF.**
 
@@ -204,7 +204,8 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 
 ### 12 · Critério e recomendação — Jossivalter Leal — 0:45
 
-**Mostrar:** a linha tracejada no gráfico, de K10 a K8; depois a caixa azul.
+**Mostrar:** no gráfico, a linha tracejada de K10 a K8 e o troço de K5 para K8; depois, à
+direita, os quatro filtros do critério, de cima para baixo, até K8 e K9.
 
 > Juntamos a proteção e o custo com o critério da Parte 1. Na telemetria, a fronteira de Pareto
 > tem três pontos, K10, K5 e K8, e de K5 para K8 a proteção sobe 27 pontos quase sem custo.
@@ -213,7 +214,7 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 > débito necessário. Sem AES em *hardware*, K11. A escolha não muda com outros pesos nem na outra
 > plataforma, e confirma a recomendação da Parte 1.
 
-### 13 · Hipóteses — Jossivalter Leal — 0:40
+### 13 · Hipóteses — Jossivalter Leal — 0:45
 
 > As hipóteses:
 > - **H1, H2 e H3 confirmam-se.** O envelope custa pouco, com uma ressalva no débito; as
@@ -234,7 +235,7 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 >
 > Passo ao Rodrigo.
 
-### 15 · Conclusões — Rodrigo Gorjão — 0:40
+### 15 · Conclusões — Rodrigo Gorjão — 0:45
 
 > Em resumo: as camadas baratas são as que travam um dispositivo comprometido, e custam cerca de
 > 2 microssegundos por mensagem. O transporte e o envelope custam o mesmo e protegem de coisas
