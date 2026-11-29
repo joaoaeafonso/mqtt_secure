@@ -87,8 +87,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 ### 2 · O problema — Rodrigo Gorjão — 0:40
 
-**Mostrar:** o diagrama, da esquerda para a direita (um túnel TLS em cada salto, e a mensagem
-em claro dentro do *broker*); depois as três caixas vermelhas.
+**Mostrar:** o diagrama, da esquerda para a direita (o cadeado fechado do TLS em cada salto, e o
+cadeado aberto e a mensagem em claro dentro do *broker*); depois as três caixas vermelhas.
 
 > O MQTT liga sensores e atuadores através de um *broker*, mas não protege as mensagens: deixa
 > a segurança ao TLS e ao *broker*. O TLS protege cada ligação, não a mensagem. O *broker* vê
