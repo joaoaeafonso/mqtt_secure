@@ -10,7 +10,7 @@ mensagem, sem rede, para 16~B, 256~B, 4~KiB e 64~KiB. No \textbf{nível~2}, o
 \subsection{Plataforma}
 
 A Tabela~\ref{tab:plataforma} descreve as duas máquinas. O Raspberry~Pi~5 executa
-o \emph{broker} e o \emph{gateway}; o computador de secretária executa os sensores
+o \emph{broker} e o \emph{gateway}; o \emph{desktop} executa os sensores
 simulados (dois agentes) e o atacante (um agente). As duas máquinas estão ligadas
 por cabo, a 1~Gb/s, a um mesmo comutador Ethernet simples, sem router no caminho
 medido. No Raspberry~Pi, o regulador de frequência estava em
@@ -25,7 +25,7 @@ alheios ao ensaio (incluindo o Docker) estavam parados durante a campanha.
   \begin{tabularx}{\textwidth}{@{}L{3.2cm}YY@{}}
     \toprule
     & \textbf{Raspberry~Pi~5} (\emph{broker} e \emph{gateway}) &
-      \textbf{Computador de secretária} (sensores e atacante) \\
+      \textbf{\emph{Desktop}} (sensores e atacante) \\
     \midrule
     Processador & Raspberry~Pi~5 Model~B rev.~1.1 (4 núcleos Cortex-A76,
       2,4~GHz) & AMD Ryzen~7 3700X (8 núcleos) \\
@@ -48,8 +48,7 @@ controlador recusa agentes de outra versão. A campanha correu de 12 para 13 de
 novembro de 2026 (4~h~55~min, sem intervenção), com o ambiente gráfico do
 Raspberry~Pi desligado.
 
-\novo{Na campanha de referência (Secção~\ref{sec:referencia}), o computador de
-secretária executa tudo: o controlador, o \emph{broker} e o \emph{gateway} nos
+\novo{Na campanha de referência (Secção~\ref{sec:referencia}), o \emph{desktop} executa tudo: o controlador, o \emph{broker} e o \emph{gateway} nos
 núcleos físicos 0 a 3 (CPU 0--3 e 8--11, os pares SMT), e os agentes nos
 núcleos 4 a 7 (CPU 4--7 e 12--15), afetados com \texttt{taskset}. O regulador
 estava em \texttt{performance}, o aumento automático de frequência desligado e o
@@ -239,8 +238,7 @@ resumo criptográfico fica no registo do ambiente.
     dos relógios passou a corrigir a deriva e a subida de carga passou a esperar
     pelo escoamento das mensagens retidas (Secção~\ref{sec:metodo}, Procedimento).
     Não muda o que se mede, só a sua exatidão.
-  \item \novo{\textbf{Plataforma de referência.} A campanha no computador de
-    secretária corre numa só máquina, com a latência medida pela interface
+  \item \novo{\textbf{Plataforma de referência.} A campanha no \emph{desktop} corre numa só máquina, com a latência medida pela interface
     local, e a sua subida de carga tem mais um patamar (2\,000~mensagens/s por
     sensor). A etapa de custo e subida de carga falhou na execução 70 de 120 (o
     \emph{gateway} não respondeu ao pedido de resumo; origem não determinada) e

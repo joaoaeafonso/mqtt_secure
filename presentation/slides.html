@@ -2,8 +2,8 @@
 <!--
   Apresentação em vídeo — Projeto SRSI, Parte 2.
   Fonte dos diapositivos; o PDF gera-se com ./build.sh (ver guiao.md).
-  Cada <section class="slide"> é uma página de 1280×720. O nome no rodapé vem de
-  data-speaker; para trocar quem apresenta, basta mudar esse atributo e o guião.
+  Cada <section class="slide"> é uma página de 1280×720. data-speaker diz quem
+  apresenta (só para referência: não aparece nos diapositivos; o guião é que conta).
   Todos os números vêm de report/parte2/gerado/ (campanhas pi5-20261113 e
   desktop-20261115).
 -->
@@ -150,6 +150,32 @@
     body.one .slide.title.show { display: grid; }
     body.one { background: #fff; }
   }
+
+  /* diapositivo 4: arquitetura (envelope campo a campo e caminho do recetor) */
+  .arq-top { display: grid; grid-template-columns: 0.78fr 1.22fr; gap: 24px; }
+  .arq-top .box { padding: 14px 20px 16px; }
+  .arq-top h3 { font-size: 19px; margin-bottom: 10px; }
+  .bytes { display: flex; margin-top: 4px; }
+  .bytes .seg { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                font-size: 12.5px; line-height: 1.15; color: #fff; background: var(--navy);
+                border-right: 2px solid #fff; text-align: center; }
+  .bytes .seg small { font-size: 10.5px; opacity: .8; }
+  .bytes .seg.nonce, .bytes .seg.tag { background: var(--accent); }
+  .bytes .seg.body { background: #fff; color: var(--navy); border: 2px solid var(--navy); font-weight: 700; }
+  .bytes .seg:last-child { border-right: 0; }
+  .brace { display: flex; font-size: 12.5px; color: var(--navy); font-weight: 700; }
+  .brace span { border-bottom: 2px solid var(--navy); text-align: center; padding-bottom: 2px; margin-right: 2px; }
+  .arq-note { font-size: 14px; color: #1d2733; margin-top: 9px; line-height: 1.35; }
+  .flow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr) 16px) minmax(0, 1fr); align-items: stretch; margin-top: 6px; }
+  .flow .grp { font-size: 13px; font-weight: 700; color: var(--accent); text-align: center;
+               border-bottom: 2px solid var(--accent); padding-bottom: 3px; margin: 0 2px 7px; }
+  .flow .fs { background: var(--light); border-radius: 6px; padding: 14px 6px; text-align: center;
+              font-size: 15.5px; line-height: 1.25; color: #1d2733; display: flex; flex-direction: column; justify-content: center; }
+  .flow .fs b { color: var(--navy); }
+  .flow .fs.ext { background: #fff; border: 1.5px dashed #9aa7b5; }
+  .flow .ar { display: flex; align-items: center; justify-content: center; color: var(--grey); font-size: 15px; }
+  .flow .rej { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 11.5px; color: #be1e2d;
+               text-align: center; margin-top: 8px; line-height: 1.4; white-space: nowrap; overflow: visible; }
 </style>
 </head>
 <body>
@@ -163,9 +189,8 @@
   </div>
   <div class="meta">
     <div class="who">
-      <b>Rodrigo Gorjão</b> · <b>João Afonso</b> · <b>João Tendeiro</b> · <b>Jossivalter Leal</b><br>
-      <span class="muted">Mestrado em Engenharia Informática · Docente: Daniel Maximino Caçador</span><br>
-      <span class="muted mono" style="font-size:15px">github.com/joaoaeafonso/mqtt_secure</span>
+      <b>Rodrigo Gorjão</b>, n.º 82972 · <b>João Afonso</b>, n.º 97990<br>
+      <b>João Tendeiro</b>, n.º 129087 · <b>Jossivalter Leal</b>, n.º 146851
     </div>
     <img src="../report/figuras/iscte-logo.png" alt="Iscte">
   </div>
@@ -176,33 +201,47 @@
   <header><div class="kicker">Introdução</div><h2>O problema: o MQTT não protege as mensagens</h2></header>
   <div class="cols c-wide-left">
     <div>
-      <svg width="660" height="300" viewBox="0 0 660 300">
-        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003366"/></marker></defs>
-        <rect x="10" y="110" width="150" height="70" rx="6" fill="#ebf1f8" stroke="#003366"/>
-        <text x="85" y="140" text-anchor="middle" font-size="19" font-weight="700" fill="#003366">Sensores</text>
-        <text x="85" y="163" text-anchor="middle" font-size="14" fill="#1d2733">e atuadores</text>
-        <rect x="255" y="110" width="150" height="70" rx="6" fill="#003366"/>
-        <text x="330" y="151" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">Broker</text>
-        <rect x="500" y="110" width="150" height="70" rx="6" fill="#ebf1f8" stroke="#003366"/>
-        <text x="575" y="151" text-anchor="middle" font-size="19" font-weight="700" fill="#003366">Gateway</text>
-        <line x1="160" y1="145" x2="252" y2="145" stroke="#003366" stroke-width="2.5" marker-end="url(#ar)"/>
-        <line x1="405" y1="145" x2="497" y2="145" stroke="#003366" stroke-width="2.5" marker-end="url(#ar)"/>
-        <text x="190" y="166" text-anchor="middle" font-size="13" fill="#0070c0">TLS</text>
-        <text x="451" y="166" text-anchor="middle" font-size="13" fill="#0070c0">TLS</text>
-        <!-- ameaças -->
+      <svg width="726" height="330" viewBox="0 0 660 300">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003366"/></marker>
+        </defs>
+        <!-- túneis TLS, um por salto -->
+        <rect x="150" y="122" width="110" height="56" rx="28" fill="#e6f0fa" stroke="#0070c0" stroke-width="1.5"/>
+        <rect x="410" y="122" width="100" height="56" rx="28" fill="#e6f0fa" stroke="#0070c0" stroke-width="1.5"/>
+        <text x="178" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#0070c0">TLS</text>
+        <text x="482" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#0070c0">TLS</text>
+        <line x1="152" y1="141" x2="257" y2="141" stroke="#003366" stroke-width="2.2" marker-end="url(#ar)"/>
+        <line x1="257" y1="160" x2="152" y2="160" stroke="#003366" stroke-width="2.2" marker-end="url(#ar)"/>
+        <line x1="412" y1="141" x2="507" y2="141" stroke="#003366" stroke-width="2.2" marker-end="url(#ar)"/>
+        <line x1="507" y1="160" x2="412" y2="160" stroke="#003366" stroke-width="2.2" marker-end="url(#ar)"/>
+        <text x="580" y="210" text-anchor="middle" font-size="13" fill="#5b6773">→ telemetria</text>
+        <text x="580" y="228" text-anchor="middle" font-size="13" fill="#5b6773">← ordens</text>
+        <!-- extremos e broker -->
+        <rect x="10" y="112" width="140" height="76" rx="6" fill="#ebf1f8" stroke="#003366"/>
+        <text x="80" y="144" text-anchor="middle" font-size="19" font-weight="700" fill="#003366">Sensores</text>
+        <text x="80" y="166" text-anchor="middle" font-size="14" fill="#1d2733">e atuadores</text>
+        <rect x="510" y="112" width="140" height="76" rx="6" fill="#ebf1f8" stroke="#003366"/>
+        <text x="580" y="156" text-anchor="middle" font-size="19" font-weight="700" fill="#003366">Gateway</text>
+        <rect x="260" y="100" width="150" height="100" rx="6" fill="#003366"/>
+        <text x="335" y="131" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">Broker</text>
+        <rect x="280" y="145" width="110" height="40" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
+        <text x="335" y="162" text-anchor="middle" font-size="12.5" font-weight="700" fill="#be1e2d">mensagem</text>
+        <text x="335" y="178" text-anchor="middle" font-size="12.5" font-weight="700" fill="#be1e2d">em claro</text>
+        <text x="335" y="219" text-anchor="middle" font-size="13" font-weight="700" fill="#0070c0">o TLS termina no broker</text>
+        <!-- ameaças, ligadas ao ponto onde atacam -->
         <g font-size="15">
-          <rect x="120" y="14" width="190" height="58" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
-          <text x="215" y="38" text-anchor="middle" font-weight="700" fill="#be1e2d">Estranho na rede</text>
-          <text x="215" y="59" text-anchor="middle" fill="#1d2733">escuta, injeta, repete</text>
-          <line x1="215" y1="72" x2="215" y2="126" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
-          <rect x="350" y="214" width="210" height="58" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
-          <text x="455" y="238" text-anchor="middle" font-weight="700" fill="#be1e2d">Broker curioso ou ativo</text>
-          <text x="455" y="259" text-anchor="middle" fill="#1d2733">lê, altera, atrasa, suprime</text>
-          <line x1="380" y1="214" x2="345" y2="182" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
-          <rect x="10" y="214" width="250" height="58" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
-          <text x="135" y="238" text-anchor="middle" font-weight="700" fill="#be1e2d">Dispositivo comprometido</text>
-          <text x="135" y="259" text-anchor="middle" fill="#1d2733">tem chaves e certificado válidos</text>
-          <line x1="85" y1="214" x2="85" y2="182" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
+          <rect x="110" y="8" width="200" height="56" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
+          <text x="210" y="31" text-anchor="middle" font-weight="700" fill="#be1e2d">Estranho na rede</text>
+          <text x="210" y="52" text-anchor="middle" fill="#1d2733">escuta, injeta, repete</text>
+          <line x1="225" y1="64" x2="225" y2="122" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
+          <rect x="360" y="8" width="215" height="56" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
+          <text x="467" y="31" text-anchor="middle" font-weight="700" fill="#be1e2d">Broker curioso ou ativo</text>
+          <text x="467" y="52" text-anchor="middle" fill="#1d2733">lê, altera, atrasa, suprime</text>
+          <line x1="410" y1="64" x2="385" y2="100" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
+          <rect x="10" y="234" width="250" height="56" rx="5" fill="#fff" stroke="#be1e2d" stroke-width="2"/>
+          <text x="135" y="257" text-anchor="middle" font-weight="700" fill="#be1e2d">Dispositivo comprometido</text>
+          <text x="135" y="278" text-anchor="middle" fill="#1d2733">tem chaves e certificado válidos</text>
+          <line x1="80" y1="234" x2="80" y2="188" stroke="#be1e2d" stroke-dasharray="4 3" stroke-width="2"/>
         </g>
       </svg>
       <p class="take" style="margin-top:26px">O TLS protege cada ligação, não a mensagem:<br>o broker vê, e pode alterar, tudo o que passa por ele.</p>
@@ -260,38 +299,61 @@
 <!-- 4 ─────────────────────────────────────────────── Arquitetura -->
 <section class="slide" data-speaker="Rodrigo Gorjão">
   <header><div class="kicker">Proposta</div><h2>Arquitetura em camadas, cada uma comutável</h2></header>
-  <div class="cols c-wide-right">
-    <div>
+  <div class="arq-top">
+    <div class="box">
       <h3>Perímetro, no broker</h3>
       <ul class="b small">
         <li>TLS 1.3 com autenticação mútua (certificados)</li>
         <li>Palavras-passe, ACL por cliente, identificador ligado ao utilizador</li>
         <li>Limites de ligações e de tamanho de pacote</li>
       </ul>
-      <h3 style="margin-top:20px">Envelope fim-a-fim</h3>
-      <ul class="b small">
-        <li>Cabeçalho de 25 octetos; tópico e modo nos dados associados</li>
-        <li>Modos: <b>GMAC</b> · <b>AES-256-GCM</b> · <b>ChaCha20-Poly1305</b> · <b>Ed25519</b></li>
-        <li>+53 octetos por mensagem (AEAD), +89 (assinatura)</li>
-      </ul>
     </div>
-    <div>
-      <h3>O que faz o recetor a cada mensagem</h3>
-      <div class="pipe">
-        <div class="st ext"><b>MQTT</b> · mensagem entregue pelo broker</div>
-        <div class="arrow">▼</div>
-        <div class="st"><b>Limitação de tráfego</b> · <i>token bucket</i> por tópico, antes da criptografia</div>
-        <div class="arrow">▼</div>
-        <div class="st env"><b>1 Formato</b> → <b>2 Modo aceite</b> (impede a despromoção)</div>
-        <div class="st env"><b>3 Validade temporal</b> · idade ≤ Δa, avanço ≤ Δs</div>
-        <div class="st env"><b>4 Verificação criptográfica</b> · AEAD ou assinatura</div>
-        <div class="st env"><b>5 Restrição chave–tópico</b> · a chave só publica nos tópicos do dono</div>
-        <div class="st env"><b>6 Janela anti-repetição</b> · w = 64, por chave</div>
-        <div class="arrow">▼</div>
-        <div class="st ext"><b>Aplicação</b> · só o que passou todas as verificações</div>
+    <div class="box">
+      <h3>Envelope fim-a-fim, dentro da mensagem MQTT</h3>
+      <div class="brace"><span style="width:386px">cabeçalho · 25 octetos</span></div>
+      <div class="bytes">
+        <div class="seg" style="width:52px">MS v2<small>3</small></div>
+        <div class="seg" style="width:52px">modo<small>1</small></div>
+        <div class="seg" style="width:60px">chave<small>4</small></div>
+        <div class="seg" style="width:99px">sequência<small>8</small></div>
+        <div class="seg" style="width:94px">instante<small>8</small></div>
+        <div class="seg" style="width:29px">N<small>1</small></div>
+        <div class="seg nonce" style="width:69px">nonce<small>12</small></div>
+        <div class="seg body" style="width:132px">conteúdo<small>cifrado, ou em claro</small></div>
+        <div class="seg tag" style="width:56px">tag<small>16</small></div>
       </div>
+      <p class="arq-note">Dados associados = cabeçalho + nonce + <b>tópico</b>: o tópico e o modo ficam autenticados.
+        Modos <b>GMAC</b>, <b>AES-256-GCM</b>, <b>ChaCha20-Poly1305</b> (+53 octetos) ou <b>Ed25519</b>
+        (+89: sem nonce, assinatura de 64).</p>
     </div>
   </div>
+
+  <h3 style="margin-top:30px; font-size:19px">O que faz o recetor a cada mensagem</h3>
+  <div class="flow">
+    <div></div><div></div>
+    <div class="grp">limites</div><div></div>
+    <div class="grp" style="grid-column: 5 / 14">envelope · as verificações baratas antes da criptografia</div>
+    <div></div><div></div>
+
+    <div class="fs ext"><b>MQTT</b>entregue pelo broker</div><div class="ar">→</div>
+    <div class="fs"><b>Limitação</b><i>token bucket</i> por tópico</div><div class="ar">→</div>
+    <div class="fs"><b>1 Formato<br>2 Modo aceite</b></div><div class="ar">→</div>
+    <div class="fs"><b>3 Validade</b>idade ≤ Δa, avanço ≤ Δs</div><div class="ar">→</div>
+    <div class="fs"><b>4 Criptografia</b>AEAD ou assinatura</div><div class="ar">→</div>
+    <div class="fs"><b>5 Chave–tópico</b>só os tópicos do dono</div><div class="ar">→</div>
+    <div class="fs"><b>6 Janela</b>anti-repetição<br>w = 64</div><div class="ar">→</div>
+    <div class="fs ext"><b>Aplicação</b>só o que passou tudo</div>
+
+    <div></div><div></div>
+    <div class="rej">RateLimited</div><div></div>
+    <div class="rej">MalformedMessage<br>ProtectionNotAccepted</div><div></div>
+    <div class="rej">MessageExpired</div><div></div>
+    <div class="rej">AuthenticationFailed</div><div></div>
+    <div class="rej">PermissionDenied</div><div></div>
+    <div class="rej">ReplayDetected</div><div></div>
+    <div></div>
+  </div>
+  <p class="muted" style="font-size:14px; margin-top:14px">A vermelho, o motivo com que cada passo rejeita uma mensagem: os mesmos que o painel mostra na demonstração.</p>
   <footer></footer>
 </section>
 
@@ -365,7 +427,7 @@
   <svg width="1152" height="160" viewBox="0 0 1152 160">
     <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003366"/></marker></defs>
     <rect x="0" y="10" width="430" height="140" rx="8" fill="#ebf1f8" stroke="#003366"/>
-    <text x="18" y="40" font-size="19" font-weight="700" fill="#003366">Computador de secretária</text>
+    <text x="18" y="40" font-size="19" font-weight="700" fill="#003366">Desktop</text>
     <text x="18" y="70" font-size="16" fill="#1d2733">2 agentes: 50 sensores e atuadores</text>
     <text x="18" y="96" font-size="16" fill="#1d2733">1 agente atacante (estranho ou</text>
     <text x="18" y="118" font-size="16" fill="#1d2733">dispositivo comprometido)</text>
@@ -388,7 +450,7 @@
   <ul class="b small" style="margin-top:22px">
     <li>Pesos e limites do critério <b>fixados antes da campanha</b>; o resumo SHA-256 do ficheiro fica no registo.</li>
     <li>1 000 mensagens/s de carga nominal; IC 95 % por <i>bootstrap</i>; deriva dos relógios corrigida entre as máquinas.</li>
-    <li>Campanha de referência repetida num computador de secretária (Ryzen 7 3700X).</li>
+    <li>Campanha de referência repetida num desktop (Ryzen 7 3700X).</li>
   </ul>
   <footer></footer>
 </section>
@@ -448,7 +510,7 @@
       <h3>Custo marginal (processador do gateway)</h3>
       <table class="grid" style="font-size:18px">
         <tr><td class="l" style="font-weight:400;color:#1d2733">Transporte (K0→K1)</td><td style="text-align:right"><b>+7,9 µs</b></td></tr>
-        <tr><td class="l" style="font-weight:400;color:#1d2733">Envelope AES-GCM (K1→K2)</td><td style="text-align:right"><b>+7,3 µs</b></td></tr>
+        <tr><td class="l" style="font-weight:400;color:#1d2733">Envelope (K1→K2)</td><td style="text-align:right"><b>+7,3 µs</b></td></tr>
         <tr><td class="l" style="font-weight:400;color:#1d2733">Validade, janela, chave–tópico, limitação</td><td style="text-align:right"><b>≈ 2 µs</b> juntas</td></tr>
         <tr><td class="l" style="font-weight:400;color:#1d2733">Ed25519 em vez de AES-GCM (K8→K9)</td><td style="text-align:right"><b class="bad">+151,5 µs</b></td></tr>
         <tr><td class="l" style="font-weight:400;color:#1d2733">ChaCha20 em vez de AES (K8→K11)</td><td style="text-align:right"><b>+1,5 µs</b></td></tr>
@@ -477,7 +539,7 @@
       <ul class="b small" style="margin-top:18px">
         <li>Com AES em hardware, o AES-GCM é o mais barato em todos os tamanhos.</li>
         <li>Sem ele, o ChaCha20 custa 4 vezes menos a 4 KiB e 5 vezes menos a 64 KiB.</li>
-        <li>No computador de secretária (AES-NI): a mesma regra.</li>
+        <li>No desktop (AES-NI): a mesma regra.</li>
       </ul>
     </div>
   </div>
@@ -503,7 +565,7 @@
       <ul class="b small" style="margin-top:20px">
         <li>Na fronteira, de K5 para K8 a proteção sobe 27 pontos quase sem custo (0,14 por unidade de S).</li>
         <li>K9 não serve para a telemetria: 5 000 msg/s, metade dos 10 000 exigidos.</li>
-        <li>Não muda com outros pesos, nem no computador de secretária.</li>
+        <li>Não muda com outros pesos, nem no desktop.</li>
         <li class="em">Confirma a recomendação da Parte 1.</li>
       </ul>
     </div>
@@ -579,7 +641,7 @@
       <ul class="b">
         <li>As camadas baratas (validade, janela, chave–tópico, limitação) são as que travam o <b>dispositivo comprometido</b>, e custam ≈ 2 µs por mensagem.</li>
         <li>Transporte e envelope custam o mesmo (~7–8 µs) e protegem de coisas diferentes: <b>são precisos os dois</b>.</li>
-        <li><b>K8</b> para a telemetria, <b>K9</b> para as ordens; o mesmo no computador de secretária.</li>
+        <li><b>K8</b> para a telemetria, <b>K9</b> para as ordens; o mesmo no desktop.</li>
         <li>Responde à lacuna L5: custo e proteção de cada camada medidos no mesmo ensaio, reprodutíveis por um só comando.</li>
       </ul>
     </div>
@@ -594,7 +656,6 @@
         </ul>
       </div>
       <p style="margin-top:26px; font-size:24px; color:#003366; font-weight:700">Obrigado.</p>
-      <p class="mono muted" style="font-size:15px">github.com/joaoaeafonso/mqtt_secure</p>
     </div>
   </div>
   <footer></footer>
@@ -614,13 +675,13 @@
   const svg = (w, h) => el("svg", { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
   const K = ["K0", "K1", "K2", "K3", "K4", "K5", "K6", "K7", "K8", "K9", "K10", "K11"];
 
-  // ---- rodapés: tema, quem fala, número
+  // ---- rodapés: tema e número (quem fala não aparece no diapositivo)
   const slides = [...document.querySelectorAll(".slide")];
   slides.forEach((s, i) => {
     const f = s.querySelector(":scope > footer");
     if (!f) return;
     f.innerHTML = `<span>SRSI · Segurança em camadas para MQTT · Parte 2</span>` +
-      `<span class="spk">${s.dataset.speaker || ""}</span>` +
+      `<span class="spk"></span>` +
       `<span class="num">${i + 1} / ${slides.length}</span>`;
   });
 
@@ -773,7 +834,7 @@
   const par = document.getElementById("pareto");
   if (par) {
     const pts = [
-      { k: "K10", c: 1.4016, s: .6364, front: true, dx: 10, dy: 5 },
+      { k: "K10", c: 1.4016, s: .6364, front: true, dx: 14, dy: 5 },
       { k: "K5", c: 1.7592, s: .7273, front: true, dx: -38, dy: 5 },
       { k: "K6", c: 1.7985, s: .8182, dx: -38, dy: 5 },
       { k: "K7", c: 1.806, s: .8182, dx: 10, dy: 5 },

@@ -154,7 +154,7 @@ dão os valores em KiB; 1~MiB = 1\,024~KiB)}.
 \marcaNovo{subsecção nova}
 
 Para saber se as conclusões dependem do Raspberry~Pi, a campanha completa foi
-repetida no computador de secretária (Tabela~\ref{tab:plataforma}), com a mesma
+repetida no \emph{desktop} (Tabela~\ref{tab:plataforma}), com a mesma
 semente, os mesmos parâmetros e o mesmo código de medição
 (Tabela~\ref{tab:campanhas}). Nesta campanha, tudo corre na mesma máquina, com os
 núcleos separados: o controlador, o \emph{broker} e o \emph{gateway} em quatro
@@ -171,7 +171,7 @@ plataformas; as tabelas completas estão no Anexo~\ref{sec:reproducao}.
   \centering
   \caption{Processador do \emph{gateway} por mensagem a 1\,000~mensagens/s
     (mediana de 10 execuções) e débito máximo sustentado (mediana de três subidas),
-    no Raspberry~Pi~5 e no computador de secretária.}
+    no Raspberry~Pi~5 e no \emph{desktop}.}
   \label{tab:referencia}
   \footnotesize
   \begin{tabular}{@{}lrrrr@{}}
@@ -179,8 +179,8 @@ plataformas; as tabelas completas estão no Anexo~\ref{sec:reproducao}.
     & \multicolumn{2}{c}{\textbf{Processador ($\mu$s/msg)}} &
       \multicolumn{2}{c}{\textbf{Débito máximo (msg/s)}} \\
     \cmidrule(lr){2-3}\cmidrule(l){4-5}
-    \textbf{Config.} & \textbf{Pi~5} & \textbf{Secretária} & \textbf{Pi~5} &
-      \textbf{Secretária} \\
+    \textbf{Config.} & \textbf{Pi~5} & \textbf{\emph{Desktop}} & \textbf{Pi~5} &
+      \textbf{\emph{Desktop}} \\
     \midrule
     K0  & 24,0  & 21,7  & 60\,000 & 80\,000 \\
     K1  & 31,9  & 25,4  & 40\,000 & 60\,000 \\
@@ -250,8 +250,8 @@ com o tamanho: 1,3 vezes a 256~B, 2,5 a 4~KiB e 3,3 a 64~KiB. A regra de escolha
 da Secção~\ref{sec:aceleracao} mantém-se noutra arquitetura.
 
 Em suma, a ordenação das configurações em processador, a proteção e a
-recomendação não mudam. O que muda é a escala: o computador de secretária gasta
+recomendação não mudam. O que muda é a escala: o \emph{desktop} gasta
 10 a 27\,\% menos processador por mensagem e sustenta 1,25 a 2,4 vezes mais
 mensagens por segundo. Para o caso de uso contam os valores absolutos do
-Raspberry~Pi; os do computador de secretária mostram que a ordenação não é uma
+Raspberry~Pi; os do \emph{desktop} mostram que a ordenação não é uma
 particularidade do Raspberry~Pi.

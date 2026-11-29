@@ -15,8 +15,8 @@ Todos os números dos diapositivos vêm do relatório da Parte 2 (`report/parte2
 campanha `pi5-20261113`). As falas usam os mesmos números; **se mudarem um, mudem também o
 outro**.
 
-Para trocar quem apresenta um diapositivo, mudem o nome aqui e o atributo `data-speaker` da
-`<section>` correspondente em `slides.html`, e voltem a gerar o PDF.
+Os nomes de quem apresenta não aparecem nos diapositivos: estão só neste guião (e, para
+referência, no atributo `data-speaker` de cada `<section>` em `slides.html`).
 
 ---
 
@@ -87,7 +87,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 ### 2 · O problema — Rodrigo Gorjão — 0:40
 
-**Mostrar:** o diagrama, da esquerda para a direita; depois as três caixas vermelhas.
+**Mostrar:** o diagrama, da esquerda para a direita (um túnel TLS em cada salto, e a mensagem
+em claro dentro do *broker*); depois as três caixas vermelhas.
 
 > O MQTT liga sensores e atuadores através de um *broker*, mas não protege as mensagens: deixa
 > a segurança ao TLS e ao *broker*. O TLS protege cada ligação, não a mensagem. O *broker* vê
@@ -105,7 +106,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 
 ### 4 · Arquitetura — Rodrigo Gorjão — 0:55
 
-**Mostrar:** a coluna da esquerda e, depois, a sequência da direita, de cima para baixo.
+**Mostrar:** em cima, o perímetro e o envelope campo a campo; em baixo, o caminho do recetor,
+da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 
 > No perímetro, o *broker*: TLS 1.3 com autenticação mútua, palavras-passe, ACL por cliente e
 > limites de ligações. Por cima, um envelope fim-a-fim, dentro da própria mensagem MQTT: 25
@@ -143,7 +145,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 ### 7 · Bancada e campanha — João Tendeiro — 0:40
 
 > O *broker* e o *gateway* correm num Raspberry Pi 5; os 50 sensores e o atacante, num
-> computador de secretária, ligados por Ethernet. A campanha correu quase cinco horas sem
+> desktop, ligados por Ethernet. A campanha correu quase cinco horas sem
 > intervenção:
 > - 120 execuções de custo, em ordem aleatória;
 > - três subidas de carga por configuração;
@@ -151,8 +153,8 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 > - 39 cenários, cada um com um controlo negativo: o mesmo ataque sem a defesa, que tem de ter
 >   sucesso.
 >
-> Os parâmetros do critério foram fixados antes da campanha, e repetimos tudo num computador de
-> secretária, como referência.
+> Os parâmetros do critério foram fixados antes da campanha, e repetimos tudo num desktop, sozinho,
+> como referência.
 >
 > Passo ao João Afonso.
 
@@ -198,7 +200,7 @@ locais**: o *broker*, o *gateway*, os sensores, o atacante e o painel em
 >
 > Quanto ao *hardware*: com AES em *hardware*, o AES-GCM é o mais barato. Sem ele, fica sete
 > vezes mais caro a 4 KiB, e o ChaCha20 passa a custar quatro vezes menos. A regra repete-se no
-> computador de secretária.
+> desktop.
 
 ### 12 · Critério e recomendação — Jossivalter Leal — 0:45
 
