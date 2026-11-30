@@ -11,6 +11,9 @@ repository is the Part 2 prototype and implements all of the report's
 configurations, K0–K11 (K11 is K8 with ChaCha20-Poly1305). How the evaluation is
 run is in [`docs/evaluation.md`](docs/evaluation.md).
 
+Part 2 video presentation (architecture, lab demo and results):
+<https://youtu.be/EWN8pRtHLO8>
+
 ## Quick start
 
 ```bash

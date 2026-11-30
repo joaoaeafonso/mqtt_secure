@@ -1,6 +1,6 @@
 # Guião da apresentação em vídeo — Projeto SRSI, Parte 2
 
-Duração-alvo: **cerca de 12 min 20 s**, com mais de 2 min de folga para o máximo de 15.
+Duração-alvo: **cerca de 12 min 50 s**, com mais de 2 min de folga para o máximo de 15.
 
 Ficheiros nesta pasta:
 
@@ -26,9 +26,9 @@ referência, no atributo `data-speaker` de cada `<section>` em `slides.html`).
 |---|---|---|---|
 | **Rodrigo Gorjão** | 1–4 e 15 | abertura, problema, Parte 1, arquitetura; conclusões | 2:15 + 0:45 |
 | **João Tendeiro** | 5–7 | protótipo, configurações, método | 1:55 |
-| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:15 |
+| **João Afonso** | 8, demonstração, 9 | demonstração ao vivo e resultados de proteção | 4:45 |
 | **Jossivalter Leal** | 10–14 | custo, débito, critério, hipóteses, validação | 3:10 |
-| | | **Total** | **≈ 12:20** |
+| | | **Total** | **≈ 12:50** |
 
 Ritmo de referência: cerca de 130 palavras por minuto. Os tempos acima foram medidos pelo número
 de palavras de cada fala a esse ritmo; a demonstração inclui as esperas do painel. Se, num ensaio, alguém passar mais de 10 s do seu tempo, cortem uma frase, não acelerem.
@@ -158,13 +158,19 @@ da esquerda para a direita, com o motivo de rejeição de cada passo a vermelho.
 >
 > Passo ao João Afonso.
 
-### 8 · Demonstração — João Afonso — 0:20 de introdução, depois a demonstração (≈ 3:00)
+### 8 · Demonstração — João Afonso — 0:50 de introdução, depois a demonstração (≈ 3:00)
 
-**Mostrar:** o diapositivo 8, só durante a introdução.
+**Mostrar:** o diapositivo 8, só durante a introdução; na segunda parte, a faixa da escada de
+defesas, em baixo, da esquerda para a direita.
 
 > Agora, o laboratório ao vivo. Corre todo num só computador, com 100 sensores, por isso os
 > números no ecrã só ilustram o comportamento; os resultados são os da campanha no Pi, que vêm a
 > seguir. Vou subir a escada de defesas do painel, camada a camada.
+>
+> Em baixo, a escada: cada passo junta uma defesa ao anterior. D0 não tem nenhuma; D1 autentica
+> as mensagens e D2 cifra-as; D3 recusa as antigas e D4 as repetidas; D5 prende cada chave aos
+> tópicos do dono; D6 limita o tráfego; D7 a D9 fecham o *broker*, com ACL, palavras-passe e TLS
+> mútuo; e D10 simula uma brecha, tirando o perímetro todo.
 
 **Partilhar a janela do browser.** O passo a passo está na secção seguinte.
 
