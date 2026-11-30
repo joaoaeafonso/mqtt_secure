@@ -50,8 +50,8 @@ pouco: 7,2~$\mu$s de processador e 25~$\mu$s de latência mediana, duas mil veze
 do que $L_{\max}$ e menos do que a latência de qualquer rede sem fios típica da
 IoT. Mas, nesta rede local cablada, a latência é tão baixa que o envelope
 representa 17\,\% do p50 de K1, e o débito máximo desce de 40\,000 para
-30\,000~mensagens/s (dois patamares da subida; numa das subidas, K1 e K3
-sustentaram ambos 35\,000, e no \emph{desktop} a diferença não se
+30\,000~mensagens/s (dois patamares da subida; K1 sustentou 35\,000 numa das
+subidas e K3 35\,000 noutra, e no \emph{desktop} a diferença não se
 observa). A hipótese vale para a latência; para o débito, o envelope pode não ser
 desprezável num processador como o do Raspberry~Pi.
 
@@ -69,7 +69,7 @@ Prantl et al.~\cite{prantl2021performance}, que, num microcontrolador, ligam o
 impacto do TLS sobretudo às condições da rede e à frequência de restabelecimento
 de ligações (\PUm{Secção~5.2.6}); a formulação de H4 na Parte~1 generalizou essa
 observação a todas as ligações. Com o envelope ativo, o custo do TLS por mensagem
-é menor (5,5 contra 7,9~$\mu$s, Secção~\ref{sec:custo}) e o ponto de equilíbrio
+é menor (5,5 contra 7,9~$\mu$s, Secção~\ref{sec:marginal}) e o ponto de equilíbrio
 sobe para cerca de 620 mensagens, sem mudar a conclusão. Ficaram por medir a
 negociação do lado do \emph{broker}, que aceita uma ligação por dispositivo, e
 num dispositivo restrito real, onde os dois custos mudam e o ponto de equilíbrio

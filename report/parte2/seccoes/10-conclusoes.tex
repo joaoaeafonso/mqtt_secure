@@ -16,8 +16,8 @@ As medições no Raspberry~Pi~5 respondem às cinco perguntas da Parte~1:
     ataques diferentes: só o envelope protege perante o \emph{broker}, só o
     transporte impede a usurpação de identidades. Os ataques de um dispositivo
     comprometido no seu próprio tópico só são impedidos pela combinação da
-    política de modo, da validade temporal (a janela sozinha não chega) e da
-    limitação de tráfego. K8, K9 e K11 impedem os treze ataques da matriz.
+    política de modo, da validade temporal (a janela sozinha não chega), da
+    limitação de tráfego e dos limites do \emph{broker}. K8, K9 e K11 impedem os treze ataques da matriz.
   \item \textbf{Tamanho e saturação.} Até alguns KiB, o custo do envelope é
     dominado pela parte fixa (5,6~$\mu$s a 16~B, 13~$\mu$s a 4~KiB). O débito
     máximo é limitado pelo processador do \emph{gateway}: 60\,000~mensagens/s sem
@@ -50,7 +50,7 @@ do custo e do benefício de cada camada, isoladamente e em combinação, em
 configurações que só diferem numa camada de cada vez, 120 execuções de custo, \novo{três
 subidas de carga por configuração}, 468 ataques e 39 cenários com controlo negativo,
 todos guardados com o ambiente e reprodutíveis por um só comando. Os resultados
-mostram que as camadas baratas (validade, anti-repetição, ligação ao tópico,
+mostram que as camadas baratas (validade, anti-repetição, restrição chave--tópico,
 limitação) são as que fecham os ataques de um dispositivo comprometido, e que o
 custo de as ter todas sobre o transporte e o envelope é de cerca de 2~$\mu$s por
 mensagem.

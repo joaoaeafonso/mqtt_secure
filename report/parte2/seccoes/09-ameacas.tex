@@ -32,8 +32,6 @@
     amostras de latência da janela e a tabela de mensagens vistas, que cresce nos
     primeiros minutos de cada laboratório. As diferenças entre configurações são
     válidas; os valores absolutos de memória são um majorante.
-  \item \textbf{Tempo de ligação.} Varia em degraus de cerca de 100~ms por esperas
-    internas da biblioteca cliente; usa-se o tempo de processador por ligação.
   \item \textbf{Relógios.} A latência entre máquinas depende da correção do
     relógio dos sensores, com incerteza igual a metade do melhor tempo de ida e
     volta observado, no máximo 0,21~ms na campanha, contando os patamares em sobrecarga (0,20~ms
@@ -41,7 +39,7 @@
     configurações (de K0, 122~$\mu$s, a K8, 179~$\mu$s, são 57~$\mu$s), mas a
     correção é a mesma para todas: como a ordem é aleatória, o erro desloca as
     medidas sem favorecer nenhuma configuração.} A deriva é
-    corrigida (Secção~\ref{sec:metodo}); uma alteração do ritmo do relógio a meio
+    corrigida (Secção~\ref{sec:plataforma}); uma alteração do ritmo do relógio a meio
     de uma execução não o é, e por isso o NTP esteve desligado durante a campanha.
     O desvio entre as duas máquinas cresceu de forma regular até 289~ms (cerca
     de 16~ppm), sempre corrigido.
@@ -62,8 +60,9 @@
     não tem criptografia, surgem nos pilotos picos de 22 a 40~ms no p99,9 e no
     máximo, a cargas intermédias. \novo{Como também existem em K0, não se devem às
     camadas de segurança; a sua origem não foi determinada.} Não afetam o p99
-    abaixo de cerca de 300~mensagens/s por sensor. Na campanha, os maiores valores nas execuções de custo foram de
-    0,5~ms em K0. \novo{Na subida de carga, a latência salta a partir de 300 a
+    abaixo de cerca de 300~mensagens/s por sensor. Na campanha, nas execuções de custo, a maior
+    latência em K0 foi de 0,5~ms; noutras configurações houve picos isolados de
+    até 35~ms no máximo e 7,4~ms no p99,9 (ambos em K4). \novo{Na subida de carga, a latência salta a partir de 300 a
     400~mensagens/s por sensor em todas as configurações
     (Secção~\ref{sec:saturacao}); a origem não foi determinada, e a latência da
     subida acima desse ponto é um majorante.}
@@ -102,7 +101,7 @@
 \subsection{Limitações do protótipo}
 
 As limitações da \PUm{Secção~6.11} mantêm-se, com uma alteração: o reinício do
-recetor deixou de reabrir a janela anti-repetição (Secção~\ref{sec:prototipo}), à
+recetor deixou de reabrir a janela anti-repetição (Secção~\ref{sec:decisoes}), à
 custa de exigir uma rotação de chaves depois de cada reinício. Continuam por
 resolver a distribuição de chaves fora do laboratório, o armazenamento de chaves
 (só em memória), a supressão e o atraso de mensagens por um \emph{broker} ativo, e
