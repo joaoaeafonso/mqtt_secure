@@ -1,0 +1,66 @@
+\section{Introdução}
+\label{sec:introducao}
+
+\subsection{Contexto}
+
+O \emph{Message Queuing Telemetry Transport} (MQTT), normalizado pela OASIS nas
+versões 3.1.1~\cite{oasis-mqtt311} e 5.0~\cite{oasis-mqtt5}, é um dos protocolos
+de mensagens mais usados na Internet das Coisas (IoT)~\cite{vanglabbeek2022flexible}. Segue o paradigma
+publicação/subscrição: um \emph{publisher} envia mensagens para um \emph{tópico}
+(por exemplo, \texttt{fabrica/sala1/temperatura}) e um intermediário, o
+\emph{broker}, entrega-as a todos os clientes subscritos. Os clientes nunca
+comunicam diretamente uns com os outros. Existem implementações abertas e conformes
+à norma, como o Eclipse Mosquitto~\cite{light2017mosquitto}.
+
+\subsection{Problema}
+
+A especificação deixa a segurança à implementação, que a obtém tipicamente com
+TLS (\emph{Transport Layer Security})~\cite[§5]{oasis-mqtt311}; oferece nome de utilizador e palavra-passe na
+ligação, mas não protege a mensagem em si. Daqui
+resultam três problemas.
+
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=*]
+  \item \textbf{O \emph{broker} é um ponto de confiança total.} O TLS protege
+    apenas cada salto cliente--\emph{broker}~\cite{rfc8446}. No \emph{broker}, as
+    mensagens existem em claro~\cite{segarra2020mqttz}: quem o comprometer vê todo o
+    tráfego, e um cliente autorizado a subscrever o filtro \texttt{\#} recebe as
+    mensagens de todos os tópicos que não começam por
+    \texttt{\$}~\cite[§4.7]{oasis-mqtt311}.
+  \item \textbf{Uma mensagem autêntica pode ser repetida ou desviada.} A
+    autenticação não impede que uma mensagem válida seja capturada e repetida mais
+    tarde, nem publicada noutro tópico. São precisos, em separado, validade
+    temporal, anti-repetição e ligação ao tópico.
+  \item \textbf{Comprometimento de dispositivos.} Se uma chave válida puder
+    publicar em qualquer tópico, um único dispositivo comprometido faz-se passar
+    por todos os outros.
+\end{enumerate}
+
+A pergunta que a revisão procura responder é: \emph{que mecanismos de segurança
+propõe o estado da arte para comunicações baseadas em MQTT, que propriedades
+garantem e que lacunas persistem?}
+
+\subsection{Objetivos e estrutura}
+
+\begin{enumerate}[label=\textbf{O\arabic*.}, leftmargin=*]
+  \item Conduzir uma revisão sistemática da literatura (RSL) com um protocolo explícito,
+    com pesquisa e triagem reprodutíveis~\cite{kitchenham2007, page2021prisma}.
+  \item Classificar as soluções numa taxonomia, compará-las por propriedade de
+    segurança e compará-las com as revisões já publicadas.
+  \item Propor, a partir das lacunas, uma arquitetura de segurança em camadas.
+  \item Definir o plano da segunda parte do projeto: medir, num Raspberry Pi, o
+    custo e o benefício de cada camada.
+\end{enumerate}
+
+Existe já, no repositório do projeto~\cite{mqttsecure2026repo}, um protótipo
+inicial da arquitetura, ainda não totalmente implementado. Este relatório não usa
+nenhum resultado desse protótipo: a proposta e o plano de avaliação são
+apresentados de forma teórica, e a implementação será concluída e avaliada na
+segunda parte.
+
+A Secção~\ref{sec:enquadramento} apresenta os fundamentos, a
+Secção~\ref{sec:metodologia} o protocolo da revisão, a
+Secção~\ref{sec:relacionados} as revisões existentes e a
+Secção~\ref{sec:resultados} os resultados. A Secção~\ref{sec:proposta} propõe a
+arquitetura, a Secção~\ref{sec:plano} planeia a segunda parte, a
+Secção~\ref{sec:discussao} discute as lacunas e as ameaças à validade, e a
+Secção~\ref{sec:conclusoes} conclui.

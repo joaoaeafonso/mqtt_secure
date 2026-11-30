@@ -1,0 +1,114 @@
+% ===========================================================================
+% Relatório teórico — Projeto, Parte 1
+% Segurança em Redes e Sistemas de Informação (SRSI)
+%
+% Compilar:   make            (pdflatex + bibtex + pdflatex x2)
+%       ou:   latexmk -pdf main.tex
+% Overleaf:   carregar a pasta report/ inteira; compilador pdfLaTeX.
+%
+% Antes de entregar: preencher os campos marcados a vermelho
+% (capa abaixo e dados-revisao.tex).
+% ===========================================================================
+\documentclass[11pt, a4paper]{article}
+
+% ----------------------------------------------------- dados da capa -------
+\newcommand{\Mestrado}{Engenharia Informática}
+\newcommand{\UnidadeCurricular}{Segurança em Redes e Sistemas de Informação}
+\newcommand{\Autores}{%
+  Rodrigo Gorjão, N.º 82972\\
+  João Afonso, N.º 97990\\
+  João Tendeiro, N.º 129087\\
+  Jossivalter Leal, N.º 146851}
+\newcommand{\Docente}{Daniel Maximino Caçador}
+\newcommand{\Titulo}{Segurança em Camadas para Comunicações IoT Baseadas em MQTT}
+\newcommand{\Subtitulo}{Revisão Sistemática, Arquitetura Modular e Plano de Avaliação}
+\newcommand{\Entrega}{Projeto --- Parte 1: entrega teórica}
+\newcommand{\TituloCurto}{Segurança em camadas para MQTT}
+\newcommand{\Repositorio}{https://github.com/joaoaeafonso/mqtt_secure}
+
+\input{preambulo}
+\input{dados-revisao}
+
+\hypersetup{pdftitle={\Titulo: \Subtitulo}, pdfsubject={SRSI -- Projeto, Parte 1}}
+
+% Folga extra para evitar linhas a sair da margem (termos em \texttt não hifenizam)
+\setlength{\emergencystretch}{2em}
+
+% Páginas só com tabelas/figuras começam no topo (por omissão o LaTeX centra-as)
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\begin{document}
+
+% ------------------------------------------------------------- capa -------
+\pagenumbering{Alph}
+\begin{titlepage}
+  \thispagestyle{empty}
+  \centering
+  \IfFileExists{figuras/iscte-logo.png}%
+    {\includegraphics[width=0.62\textwidth]{figuras/iscte-logo.png}}%
+    {\begin{tikzpicture}
+       \node[draw=iscte, line width=1pt, minimum width=6cm, minimum height=2.2cm,
+             text=iscte, font=\Large\bfseries] {iscte};
+     \end{tikzpicture}}
+  \par\vspace{2.2cm}
+
+  {\Large Mestrado em \Mestrado\par}
+  \vspace{0.6cm}
+  {\LARGE\bfseries\color{iscte} \UnidadeCurricular\par}
+  \vspace{1.6cm}
+
+  {\Large\bfseries \Titulo\par}
+  \vspace{0.4cm}
+  {\large \Subtitulo\par}
+  \vspace{0.6cm}
+  {\normalsize\itshape \Entrega\par}
+  \vspace{1.6cm}
+
+  \begin{flushleft}
+    \large
+    \textbf{Autores:}\\[0.2cm]
+    \Autores\\[0.8cm]
+    \textbf{Docente:} \Docente\\[0.8cm]
+    \textbf{Repositório:} \url{\Repositorio}
+  \end{flushleft}
+  \vfill
+\end{titlepage}
+
+% ---------------------------------------------------- pré-textuais --------
+\pagenumbering{roman}
+\input{seccoes/00-resumo}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+% --------------------------------------------------------- texto ----------
+\pagenumbering{arabic}
+\input{seccoes/01-introducao}
+\input{seccoes/02-enquadramento}
+\input{seccoes/03-metodologia}
+\input{seccoes/04-trabalhos-relacionados}
+\input{seccoes/05-resultados}
+\input{seccoes/06-proposta}
+\input{seccoes/07-plano-avaliacao}
+\input{seccoes/08-discussao}
+\input{seccoes/09-conclusoes}
+
+% ---------------------------------------------------- referências ---------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\refname}
+\bibliographystyle{IEEEtran-pt}
+\bibliography{referencias}
+
+% -------------------------------------------------------- anexos ----------
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\input{seccoes/anexo-a-strings}
+\input{seccoes/anexo-b-extracao}
+
+\end{document}

@@ -1,0 +1,250 @@
+\section{Enquadramento teórico}
+\label{sec:enquadramento}
+
+% ---------------------------------------------------------------------------
+\subsection{O protocolo MQTT}
+\label{sec:mqtt}
+
+O MQTT funciona sobre um transporte ordenado e fiável, normalmente TCP (porta 1883)
+ou TLS (porta 8883)~\cite[§4.2]{oasis-mqtt311}. Os clientes não se conhecem entre si, o
+que torna o protocolo escalável, mas concentra a confiança no \emph{broker}
+(Figura~\ref{fig:mqtt-arquitetura}).
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      node distance=1.2cm and 2.2cm,
+      cli/.style={draw=iscte, fill=fundotab, rounded corners=2pt, minimum width=2.6cm,
+                  minimum height=0.8cm, font=\small, align=center},
+      brk/.style={draw=iscte, fill=iscte!15, rounded corners=3pt, minimum width=2.8cm,
+                  minimum height=2.8cm, font=\small, align=center},
+      seta/.style={-{Stealth[length=2.2mm]}, thick, iscte}]
+    \node[brk] (b) {\textbf{\emph{Broker}}\\[2pt]{\footnotesize filtros, ACL,}\\
+                     {\footnotesize mensagens retidas}};
+    \node[cli, left=of b, yshift=0.9cm] (s1) {Sensor 1\\\footnotesize\emph{publisher}};
+    \node[cli, left=of b, yshift=-0.9cm] (s2) {Sensor $n$\\\footnotesize\emph{publisher}};
+    \node[cli, right=of b, yshift=0.9cm] (g) {\emph{Gateway}\\\footnotesize\emph{subscriber}};
+    \node[cli, right=of b, yshift=-0.9cm] (a) {Atuador\\\footnotesize\emph{subscriber}};
+    \draw[seta] (s1) -- node[above, font=\scriptsize, sloped] {PUBLISH \texttt{t}} (b);
+    \draw[seta] (s2) -- (b);
+    \draw[seta] (b) -- node[above, font=\scriptsize, sloped] {entrega} (g);
+    \draw[seta] (b) -- (a);
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, acento]
+      ([yshift=-0.35cm]s2.south west) -- ([yshift=-0.35cm]b.south -| b.west)
+      node[midway, below=6pt, font=\scriptsize, text=acento] {TLS (salto 1)};
+    \draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, acento]
+      ([yshift=-0.35cm]b.south -| b.east) -- ([yshift=-0.35cm]a.south east)
+      node[midway, below=6pt, font=\scriptsize, text=acento] {TLS (salto 2)};
+    \draw[decorate, decoration={brace, amplitude=6pt}, thick, bom]
+      ([yshift=0.35cm]s1.north west) -- ([yshift=0.35cm]g.north east)
+      node[midway, above=7pt, font=\scriptsize, text=bom]
+      {proteção fim-a-fim: só esta não depende da confiança no \emph{broker}};
+  \end{tikzpicture}
+  \caption{Arquitetura de publicação/subscrição do MQTT. O TLS protege cada salto
+    em separado e termina no \emph{broker}; só a proteção fim-a-fim da mensagem
+    sobrevive a um \emph{broker} não confiável.}
+  \label{fig:mqtt-arquitetura}
+\end{figure}
+
+\paragraph{Tópicos e filtros.} Os tópicos são cadeias hierárquicas separadas por
+\texttt{/}. As subscrições usam \emph{filtros} com dois carateres especiais:
+\texttt{+} corresponde a exatamente um nível e \texttt{\#}, só no fim, a qualquer
+número de níveis. Tópicos começados por \texttt{\$} (como \texttt{\$SYS/\dots}) não
+são abrangidos por filtros que comecem por um destes
+carateres~\cite[§4.7]{oasis-mqtt311}. Escreve-se
+$\operatorname{corr}(f, \tau)$ quando o filtro $f$ corresponde ao tópico $\tau$
+segundo estas regras.
+
+\paragraph{Qualidade de serviço e retenção.} O QoS~0 entrega no máximo uma vez, o
+QoS~1 pelo menos uma vez (com possíveis duplicados) e o QoS~2 exatamente uma
+vez~\cite[§4.3]{oasis-mqtt311}.
+Os duplicados legítimos do QoS~1 são indistinguíveis de uma repetição maliciosa,
+uma tensão que a proposta tem de resolver. O \emph{broker} pode ainda reter a
+última mensagem de cada tópico~\cite[§3.3.1.3]{oasis-mqtt311} e manter sessões
+persistentes, ou seja, armazena
+conteúdo, o que agrava o problema P1.
+
+% ---------------------------------------------------------------------------
+\subsection{Segurança nativa do MQTT e dos \emph{brokers}}
+\label{sec:seguranca-nativa}
+
+\begin{table}[ht]
+  \centering
+  \caption{Mecanismos de segurança nativos do MQTT e dos \emph{brokers} e respetivas limitações.}
+  \label{tab:seguranca-nativa}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{3.1cm}L{4.5cm}Y@{}}
+    \toprule
+    \textbf{Mecanismo} & \textbf{O que oferece} & \textbf{Limitação} \\
+    \midrule
+    Utilizador e palavra-passe (CONNECT)
+      & Autenticação do cliente pelo \emph{broker}
+      & Em claro sem TLS~\cite[§5.4.1]{oasis-mqtt311}; não autentica mensagens
+        individuais \\
+    \addlinespace
+    TLS~\cite{rfc8446}
+      & Confidencialidade e integridade de cada salto
+      & Termina no \emph{broker}; custo no estabelecimento da ligação, sobretudo com
+        perdas de pacotes~\cite{prantl2021performance}; um cliente só controla o seu
+        próprio salto~\cite{spielvogel2021tls} \\
+    \addlinespace
+    TLS mútuo (mTLS)
+      & Autenticação forte do cliente por certificado
+      & Exige infraestrutura de chave pública e revogação \\
+    \addlinespace
+    Listas de controlo de acessos (ACL)
+      & Autorização por tópico no \emph{broker}
+      & Não protegem contra o próprio \emph{broker} \\
+    \addlinespace
+    AUTH (MQTT 5)~\cite[§4.12]{oasis-mqtt5}
+      & Autenticação por desafio--resposta
+      & Só autentica a ligação; não protege o conteúdo \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Nenhum destes mecanismos protege a \emph{mensagem} de ponta a ponta
+(Tabela~\ref{tab:seguranca-nativa}). É neste espaço que se situa a maior parte das
+propostas da literatura e a arquitetura proposta.
+
+% ---------------------------------------------------------------------------
+\subsection{Primitivas criptográficas}
+\label{sec:primitivas}
+
+\paragraph{Cifra autenticada (AEAD).} Uma cifra AEAD garante, numa só operação,
+a confidencialidade do texto e a autenticidade do texto e de dados associados que
+seguem em claro:
+\begin{equation}
+  (C, T) = \operatorname{AEAD.Enc}(K, N, P, A), \qquad
+  \operatorname{AEAD.Dec}(K, N, C, T, A) \in \{P, \bot\},
+  \label{eq:aead-enc}
+\end{equation}
+com chave $K$, \emph{nonce} $N$, texto $P$, dados associados $A$, criptograma $C$ e
+etiqueta $T$. Como $A$ é autenticado sem ser cifrado, permite ligar à mensagem
+metadados que têm de ficar legíveis, como o cabeçalho ou o tópico.
+
+\paragraph{AES-GCM e GMAC.} O AES-GCM (\emph{Advanced Encryption Standard} em modo
+\emph{Galois\slash Counter}) é uma AEAD normalizada pelo NIST~\cite{nist-sp800-38d}; com $P$
+vazio, obtém-se o GMAC (\emph{Galois Message Authentication Code}). A sua
+segurança colapsa se o mesmo par $(K, N)$ for usado duas vezes, o que permite
+falsificar etiquetas~\cite{bock2016nonce}. Com \emph{nonces} aleatórios, o NIST
+limita a $2^{32}$ o número de cifras por chave~\cite[§8.3]{nist-sp800-38d}, pelo que
+esquemas de longa duração precisam de rotação de chaves. O ChaCha20-Poly1305~\cite{rfc8439} é a
+alternativa para processadores sem AES em \emph{hardware}.
+
+\paragraph{MAC e assinaturas.} Um código de autenticação de mensagem (MAC), como o
+HMAC (\emph{keyed-Hash MAC})~\cite{rfc2104}, dá integridade e
+autenticidade, mas \emph{não} prova a origem: qualquer detentor da chave, incluindo
+o recetor, pode produzir a mesma etiqueta. Uma assinatura Ed25519~\cite{bernstein2012ed25519,
+rfc8032} (64 octetos) só pode ser produzida com a chave privada e é verificável com
+a pública, pelo que dá \emph{prova de origem}, a base técnica do não repúdio.
+
+% ---------------------------------------------------------------------------
+\subsection{Validade temporal e proteção contra repetição}
+\label{sec:validade}
+
+\paragraph{Validade temporal.} Uma mensagem com carimbo temporal autenticado $t_m$,
+recebida no instante $t$, é aceite por um recetor com tolerância de idade $\Delta_{\mathrm{id}}$
+e de desvio de relógio $\Delta_{\mathrm{rel}}$ se e só se
+\begin{equation}
+  t - \Delta_{\mathrm{id}} \;\le\; t_m \;\le\; t + \Delta_{\mathrm{rel}} .
+  \label{eq:validade}
+\end{equation}
+Isto limita o tempo em que uma mensagem capturada é útil, mas não impede a
+repetição dentro da janela $\Delta_{\mathrm{id}}$.
+
+\paragraph{Janela anti-repetição.} O mecanismo do IPsec ESP~\cite[§3.4.3]{rfc4303} mantém,
+por remetente, o maior número de sequência aceite $h$ e um mapa de bits $W$ de
+largura $w$ (64 é o valor recomendado), em que $W_i = 1$ significa que $h - i$ já
+foi recebido. Uma mensagem autêntica com número $s$ é aceite se e só se
+\begin{equation}
+  s > h \quad\vee\quad \big(0 \le h - s < w \;\wedge\; W_{h-s} = 0\big),
+  \label{eq:janela}
+\end{equation}
+e o estado é então atualizado. O mecanismo tolera reordenação até $w-1$ posições. O
+estado só pode ser atualizado \emph{depois} de verificada a
+autenticidade~\cite[§3.4.3]{rfc4303}; caso contrário, um atacante avança a janela com números forjados.
+
+% ---------------------------------------------------------------------------
+\subsection{Limitação de tráfego}
+\label{sec:token-bucket}
+
+O balde de testemunhos (\emph{token bucket}) limita a taxa média a $\rho$ mensagens
+por segundo, com rajadas até $\beta$. Usa-se aqui um único balde, com a regra de
+reposição do balde C do \emph{single rate three color marker} da
+RFC~2697~\cite[§3]{rfc2697}, que usa dois baldes e marca os pacotes por cores em vez
+de os rejeitar. O número de testemunhos no instante $t$, sendo $b(t_0)$ o
+número que restou após o último consumo, no instante $t_0$, é
+\begin{equation}
+  b(t) = \min\!\big(\beta,\ b(t_0) + \rho\,(t - t_0)\big),
+  \label{eq:token-bucket}
+\end{equation}
+e uma mensagem é aceite se e só se $b(t) \ge 1$, gastando um testemunho. A RFC~2697 conta
+octetos; aqui conta-se uma mensagem por testemunho.
+
+% ---------------------------------------------------------------------------
+\subsection{Modelo de ameaças}
+\label{sec:ameacas}
+
+Distinguem-se quatro posições do adversário, que não têm os mesmos poderes e
+serão ensaiadas em separado:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Atacante na rede}: observa, altera, injeta e repete tráfego nos
+    percursos entre clientes e \emph{broker}.
+  \item \textbf{Cliente malicioso}: liga-se ao \emph{broker}, eventualmente com uma
+    credencial legítima de permissões limitadas, e tenta publicar, subscrever,
+    repetir mensagens, reivindicar a identidade de outro cliente e consumir
+    recursos.
+  \item \textbf{\emph{Broker} curioso ou ativo}: o curioso segue o protocolo mas lê
+    o que lhe passa; o ativo pode também alterar, redirecionar, repetir, atrasar ou
+    suprimir mensagens.
+  \item \textbf{Dispositivo comprometido}: o adversário conhece as chaves e as
+    permissões desse dispositivo, mas não as dos restantes, e produz mensagens
+    criptograficamente válidas dentro desse âmbito.
+\end{itemize}
+
+\paragraph{Limites da proteção.} Há ameaças que nenhuma camada adicional resolve
+e que, por isso, ficam fora das garantias da proposta. Um \emph{broker} ativo pode
+sempre suprimir entregas, e a criptografia não repõe essa disponibilidade. Cifrar o
+conteúdo não oculta ao \emph{broker} o tópico, que segue no cabeçalho variável do
+PUBLISH~\cite[§3.3.2.1]{oasis-mqtt311}, nem o tamanho e a frequência das
+mensagens. Um dispositivo comprometido pode publicar dados falsos nos tópicos para
+os quais está autorizado.
+
+A
+Tabela~\ref{tab:stride} organiza as ameaças segundo as categorias
+STRIDE (\emph{Spoofing, Tampering, Repudiation, Information disclosure,
+Denial of service, Elevation of privilege})~\cite{kohnfelder1999threats}; cinco
+delas coincidem com as classes de problemas que Hintaw et al.~\cite{hintaw2023mqtt}
+identificam no MQTT, e acrescenta-se o repúdio.
+
+\begin{table}[ht]
+  \centering
+  \caption{Ameaças ao MQTT segundo a classificação STRIDE e mecanismos que as mitigam.}
+  \label{tab:stride}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{2.4cm}L{5.2cm}Y@{}}
+    \toprule
+    \textbf{Categoria} & \textbf{Ameaça no MQTT} & \textbf{Mitigação típica} \\
+    \midrule
+    \emph{Spoofing}    & Cliente reivindica a identidade de outro; mensagens injetadas em tópicos alheios
+                       & Autenticação (palavras-passe, mTLS); autenticação da mensagem; restrição chave--tópico \\
+    \emph{Tampering}   & Alteração do conteúdo, do cabeçalho ou do tópico
+                       & TLS (por salto); AEAD, MAC ou assinatura com o tópico nos dados associados \\
+    \emph{Repudiation} & Remetente nega ter enviado; recetor fabrica mensagens em nome do remetente
+                       & Assinaturas digitais (um MAC partilhado não basta) \\
+    \emph{Information disclosure} & Subscrição de \texttt{\#}; \emph{broker} curioso
+                       & ACL; cifra fim-a-fim; ambiente de execução confiável (TEE) no \emph{broker}~\cite{segarra2020mqttz} \\
+    \emph{Denial of service} & Inundação; ligações lentas~\cite{vaccari2020slowite}; esgotamento de estado
+                       & Limitação de tráfego; estado limitado; deteção de intrusões~\cite{vaccari2020mqttset} \\
+    \emph{Elevation of privilege} & Chave de um dispositivo usada para publicar por outros
+                       & ACL com identidade autenticada; restrição chave--tópico; revogação \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Nenhum mecanismo isolado cobre todas as categorias, o que justifica a
+\textbf{defesa em profundidade}: combinar mecanismos independentes no transporte, na
+mensagem e na disponibilidade, de modo que a falha de um deles não deixe o sistema
+sem proteção.

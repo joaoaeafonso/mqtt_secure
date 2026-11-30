@@ -1,0 +1,316 @@
+\section{Proposta: arquitetura de segurança em camadas}
+\label{sec:proposta}
+
+Esta secção propõe uma arquitetura que responde às lacunas identificadas; a sua
+avaliação experimental é objeto da segunda parte do projeto
+(Secção~\ref{sec:plano}), na qual a implementação da arquitetura será concluída.
+
+% ---------------------------------------------------------------------------
+\subsection{Princípios de desenho}
+
+\begin{enumerate}[label=\textbf{D\arabic*.}, leftmargin=*]
+  \item \textbf{Defesa em profundidade}: proteção no transporte, na mensagem e na
+    disponibilidade, de forma independente.
+  \item \textbf{O \emph{broker} não é de confiança para o conteúdo}: a
+    confidencialidade, a integridade, a autenticidade, a validade temporal e a
+    não repetição das mensagens não podem depender dele.
+  \item \textbf{Camadas independentes e comutáveis}: cada mecanismo é uma camada
+    que pode ser ativada ou desativada sem alterar as restantes, o que permite medir
+    isoladamente o custo e o benefício de cada um.
+  \item \textbf{Verificações baratas primeiro, estado só depois da autenticação}:
+    rejeitar cedo o que é barato rejeitar e nunca deixar entrada não autenticada
+    alterar estado.
+  \item \textbf{Estado limitado}: toda a estrutura que um atacante consiga fazer
+    crescer tem um limite superior.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\subsection{Arquitetura em camadas}
+\label{sec:arquitetura}
+
+Cada extremo (sensor, \emph{gateway}) passa as mensagens por uma sequência ordenada
+de camadas entre a aplicação e o transporte MQTT (Figura~\ref{fig:camadas}): à
+saída de cima para baixo, à entrada de baixo para cima. A primeira camada que
+rejeita uma mensagem recebida interrompe o processamento, e a mensagem nunca chega à
+aplicação. A ordem tem significado: a limitação de tráfego fica junto ao transporte
+para descartar inundações antes de qualquer operação criptográfica.
+
+\begin{figure}[ht]
+  \centering
+  \begin{tikzpicture}[
+      camada/.style={draw=iscte, fill=fundotab, rounded corners=2pt, minimum width=3.2cm,
+                     minimum height=0.75cm, font=\small, align=center},
+      ext/.style={draw=cinza, fill=white, rounded corners=2pt, minimum width=3.2cm,
+                  minimum height=0.75cm, font=\small, align=center},
+      seta/.style={-{Stealth[length=2mm]}, thick, iscte},
+      nota/.style={font=\scriptsize, text=cinza, align=left, text width=7.4cm}]
+    \node[ext] (app) {Aplicação};
+    \node[camada, below=0.35cm of app] (sec) {\textbf{Segurança da mensagem}};
+    \node[camada, below=0.6cm of sec] (lim) {Limitação de tráfego};
+    \node[ext, below=0.35cm of lim] (mqtt) {Transporte MQTT\\\scriptsize TLS / mTLS};
+    \node[ext, below=0.6cm of mqtt, fill=iscte!10] (brk) {\emph{Broker}\\\scriptsize autenticação, ACL, limites};
+    \foreach \a/\b in {app/sec, sec/lim, lim/mqtt}
+      \draw[seta] ([xshift=-0.6cm]\a.south) -- ([xshift=-0.6cm]\b.north);
+    \foreach \a/\b in {sec/app, lim/sec, mqtt/lim}
+      \draw[seta, acento] ([xshift=0.6cm]\a.north) -- ([xshift=0.6cm]\b.south);
+    \draw[seta, <->] (mqtt) -- (brk);
+    \node[font=\scriptsize, text=iscte, left=0.1cm of app.west, anchor=east] {saída $\downarrow$};
+    \node[font=\scriptsize, text=acento, right=0.1cm of app.east, anchor=west] {$\uparrow$ entrada};
+    \node[nota, right=0.9cm of sec] (n1) {Envelope fim-a-fim: AES-256-GCM ou ChaCha20-Poly1305, GMAC ou
+      Ed25519; tópico nos dados associados; validade temporal; janela anti-repetição;
+      política de modos; restrição chave--tópico.};
+    \node[nota, right=0.9cm of lim] (n2) {\emph{Token bucket} por tópico,
+      antes de qualquer operação criptográfica; estado limitado.};
+    \node[nota, right=0.9cm of brk] (n3) {Camada 1: TLS 1.3, mTLS com identidade no
+      certificado, palavras-passe, ACL por utilizador, identificador de cliente
+      ligado ao utilizador, limites de pacote e de ligações.};
+    \draw[cinza, densely dotted] (sec.east) -- (n1.west);
+    \draw[cinza, densely dotted] (lim.east) -- (n2.west);
+    \draw[cinza, densely dotted] (brk.east) -- (n3.west);
+  \end{tikzpicture}
+  \caption{Arquitetura proposta: camadas entre a aplicação e o transporte, cada uma
+    comutável de forma independente. A saída percorre as camadas de cima para
+    baixo e a entrada de baixo para cima.}
+  \label{fig:camadas}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\subsection{Camada de transporte e \emph{broker}}
+
+A primeira camada usa o que os \emph{brokers} já oferecem
+(Tabela~\ref{tab:seguranca-nativa}), configurado de forma restritiva: só TLS~1.3;
+autenticação mútua por certificado; palavras-passe; ACL de negação por omissão,
+parametrizadas pelo utilizador autenticado; identificador de cliente ligado ao
+utilizador;
+e limites de tamanho de pacote e de ligações. Esta camada restringe quem fala com o
+\emph{broker}, mas deixa intactos os problemas P1 a P3.
+
+% ---------------------------------------------------------------------------
+\subsection{Envelope fim-a-fim}
+\label{sec:envelope}
+
+A camada de segurança substitui o conteúdo de cada mensagem por um
+\emph{envelope}: um cabeçalho fixo de 25 octetos, com o identificador do formato (2),
+a versão (1), o modo $\mu$ (1), o identificador de chave (4), o número de sequência
+(8), o instante em milissegundos (8) e o comprimento do \emph{nonce} (1), seguido do
+\emph{nonce} e do corpo. O \emph{nonce} é aleatório, de 96 bits, gerado por um
+gerador criptográfico em cada mensagem; por isso, a rotação de chaves por época terá de
+ocorrer antes do limite de $2^{32}$ cifras por chave (Secção~\ref{sec:primitivas}). O
+campo de comprimento permite um \emph{nonce} vazio no modo de assinatura, que não o
+usa.
+
+\paragraph{Dados associados e ligação ao tópico.} Sendo $\mathit{cab}$ o cabeçalho,
+$N$ o \emph{nonce}, $\tau$ o tópico MQTT, $|\tau|$ o seu comprimento em octetos e
+$\operatorname{u16}(\cdot)$ a codificação de um inteiro em 2 octetos, os dados
+associados são
+\begin{equation}
+  A = \mathit{cab} \,\|\, N \,\|\, \operatorname{u16}(|\tau|) \,\|\, \tau .
+  \label{eq:aad}
+\end{equation}
+Como o tópico entra na autenticação mas não no envelope, uma mensagem válida
+republicada noutro tópico falha a verificação, e nenhum campo do cabeçalho pode ser
+alterado.
+
+\paragraph{Modos de proteção.} O remetente escolhe um de três modos, indicado no
+cabeçalho (Eqs.~\eqref{eq:modo-cifra}--\eqref{eq:modo-sign}, que instanciam a
+Eq.~\eqref{eq:aead-enc}):
+\begin{align}
+  \textbf{cifra:}\quad & \mathit{corpo} = C \,\|\, T, & (C, T) &= \operatorname{AES\text{-}GCM.Enc}(K, N, P, A); \label{eq:modo-cifra}\\
+  \textbf{autenticação:}\quad & \mathit{corpo} = P \,\|\, T, & (\varnothing, T) &= \operatorname{AES\text{-}GCM.Enc}(K, N, \varnothing, A \,\|\, P); \label{eq:modo-auth}\\
+  \textbf{assinatura:}\quad & \mathit{corpo} = P \,\|\, \mathit{sig}, & \mathit{sig} &= \operatorname{Ed25519.Sign}(\mathit{sk}, A \,\|\, P),\ N = \varnothing. \label{eq:modo-sign}
+\end{align}
+O modo de cifra garante confidencialidade e integridade; o de autenticação (GMAC)
+garante integridade com o conteúdo legível; o de assinatura troca a
+confidencialidade pela prova de origem, porque deixa o conteúdo legível e o recetor
+só guarda chaves públicas. Nenhum modo dá, sozinho, as duas propriedades. Nos modos de cifra e de
+autenticação, o AES-256-GCM poderá ser substituído pelo
+ChaCha20-Poly1305~\cite[§2.8]{rfc8439}, a alternativa para processadores sem AES
+em \emph{hardware}. O algoritmo será um atributo da chave identificada no
+cabeçalho, que é autenticado, pelo que o formato do envelope não muda: ambos usam
+\emph{nonces} de 96 bits e etiquetas de 128 bits~\cite[§2.5, §2.8]{rfc8439}. O custo fixo
+por mensagem é de 53 octetos nos modos de cifra e de autenticação (cabeçalho, \emph{nonce}
+de 12 e etiqueta de 16) e de 89 no modo de assinatura (cabeçalho e assinatura de 64).
+
+\paragraph{Política do recetor contra a redução do nível de proteção.} Cada recetor
+mantém o conjunto $\mathcal{M} \subseteq \{\text{cifra}, \text{autenticação},
+\text{assinatura}\}$ dos modos que aceita e rejeita qualquer envelope cujo modo
+$\mu \notin \mathcal{M}$. Como $\mu$ faz parte de $A$, não pode ser alterado sem
+invalidar a etiqueta.
+
+% ---------------------------------------------------------------------------
+\subsection{Ordem de verificação no recetor}
+\label{sec:ordem}
+
+A Tabela~\ref{tab:ordem} define a sequência de verificações, que decorre do
+princípio D4.
+
+\begin{table}[ht]
+  \centering
+  \caption{Sequência de verificações de um envelope recebido.}
+  \label{tab:ordem}
+  \small
+  \begin{tabularx}{\textwidth}{@{}cL{3.5cm}YL{3.2cm}@{}}
+    \toprule
+    \textbf{\#} & \textbf{Verificação} & \textbf{Justificação da posição} & \textbf{Rejeição} \\
+    \midrule
+    1 & Formato do envelope & Descarta conteúdo não protegido (por exemplo, injeções em claro) & mensagem malformada \\
+    2 & Modo $\mu \in \mathcal{M}$ & Barato; o modo está em $A$, pelo que mentir sobre ele só pode falhar & modo não aceite \\
+    3 & Validade temporal, Eq.~\eqref{eq:validade} & Barato; o instante está em $A$, pelo que alterá-lo invalida a etiqueta & mensagem expirada \\
+    4 & Chave conhecida e verificação criptográfica & A partir daqui a mensagem é autêntica; a falha é sempre a mesma, sem revelar a causa (sem oráculo) & falha de autenticação \\
+    5 & Restrição chave--tópico, Eq.~\eqref{eq:ligacao} & Só depois da autenticação: entrada não autenticada não pode sondar a política & permissão negada \\
+    6 & Janela anti-repetição, Eq.~\eqref{eq:janela} & Só depois da autenticação (números forjados não avançam a janela) e da restrição (uma mensagem recusada não consome o seu número) & repetição detetada \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Validade temporal e anti-repetição}
+
+Usa-se a Eq.~\eqref{eq:validade} com $\Delta_{\mathrm{id}} = 60$~s e $\Delta_{\mathrm{rel}} = 5$~s como
+valores por omissão, que deverão ser ajustáveis por fluxo (uma ordem a um atuador pode exigir uma
+validade mais curta do que uma leitura de telemetria), e a
+janela da Eq.~\eqref{eq:janela} com $w = 64$, o valor recomendado na RFC~4303~\cite[§3.4.3]{rfc4303},
+por identificador de chave. Os valores de $\Delta_{\mathrm{id}}$ e $\Delta_{\mathrm{rel}}$ são iniciais, sem
+fundamentação empírica, e serão calibrados na segunda parte, a partir da latência
+medida e do desvio de relógio observado no laboratório. Os dois
+mecanismos são complementares: a validade temporal sozinha deixa passar repetições
+com menos de $\Delta_{\mathrm{id}}$; a janela sozinha perde o estado num reinício do recetor,
+caso em que a validade temporal limita a exposição a $\Delta_{\mathrm{id}}$. O número de
+janelas é limitado (princípio D5), e os limites do GCM e do espaço de sequências
+impõem a rotação das chaves. Um duplicado legítimo do QoS~1 é rejeitado pela
+janela como qualquer repetição, o que é o comportamento pretendido: a camada MQTT
+confirma-o, mas a aplicação não volta a executar a ação. A marca \texttt{DUP} do
+MQTT não é usada, por não ser autenticada~\cite[§3.3.1.1]{oasis-mqtt311}.
+
+% ---------------------------------------------------------------------------
+\subsection{Restrição chave--tópico}
+\label{sec:ligacao}
+
+Autenticar uma mensagem prova apenas que foi produzida com a chave $k$. Para que um
+dispositivo comprometido não publique, com a sua chave válida, nos tópicos dos
+outros (problema P3), cada chave tem um dono $\operatorname{dono}(k)$ e o recetor
+aplica regras de negação por omissão. Sendo $F_k$ as regras específicas da chave,
+$F_\ast$ os padrões gerais e $\sigma_k$ a substituição
+$\{\texttt{\%u} \mapsto \operatorname{dono}(k),\ \texttt{\%k} \mapsto \operatorname{id}(k)\}$,
+com $\operatorname{id}(k)$ o identificador da chave:
+\begin{equation}
+  \operatorname{autorizada}(k, \tau) \iff
+  \exists f \in F_k \cup \sigma_k(F_\ast) :\ \operatorname{corr}(f, \tau),
+  \label{eq:ligacao}
+\end{equation}
+com $\operatorname{corr}$ como na Secção~\ref{sec:mqtt}. Por exemplo, com o padrão
+\texttt{sensors/\%u/\#}, a chave de \texttt{sensor-7} só pode publicar em
+\texttt{sensors/sensor-7} e nos seus subtópicos.
+
+% ---------------------------------------------------------------------------
+\subsection{Gestão de chaves}
+
+Cada dispositivo tem, por época, uma chave AEAD e um par de chaves Ed25519, com um
+identificador que nunca é reutilizado, porque um identificador reutilizado teria uma
+janela anti-repetição nova. O \emph{gateway} conhece as chaves AEAD e as chaves
+públicas de todos os dispositivos, mas só a sua chave privada; cada dispositivo
+conhece as suas chaves e, do \emph{gateway}, a chave AEAD (usada nas ordens) e a
+chave pública.
+
+A \textbf{rotação} instala as chaves da época $e+1$ ao lado das da época $e$ e
+revoga as antigas após um período de graça; a \textbf{revogação} de um dispositivo
+remove as suas chaves, a sua palavra-passe e o seu certificado.
+
+% ---------------------------------------------------------------------------
+\subsection{Limitação de tráfego antes da criptografia}
+
+Junto ao transporte, uma camada aplica a Eq.~\eqref{eq:token-bucket} por tópico,
+rejeitando o excesso antes de qualquer verificação criptográfica. O número de baldes
+é limitado; acima do limite, os tópicos novos partilham um único balde, pelo que um
+atacante não ganha orçamento inventando tópicos.
+
+Esta limitação no recetor e os limites do \emph{broker} da primeira camada
+(tamanho de pacote e número de ligações) protegem pontos de esgotamento
+diferentes. A do recetor contém o trabalho criptográfico do \emph{gateway} sob
+inundação de mensagens, mas atua só depois de o \emph{broker} ter recebido e
+reencaminhado o tráfego. Um ataque como o SlowITe, que esgota as ligações
+disponíveis no próprio \emph{broker}~\cite{vaccari2020slowite}, só pode ser contido
+no \emph{broker}. Nenhuma das duas dá uma garantia geral contra a negação de
+serviço, e ambas podem descartar tráfego legítimo, o que o plano de avaliação
+mede.
+
+% ---------------------------------------------------------------------------
+\subsection{Comparação com os trabalhos relacionados}
+\label{sec:comparacao-proposta}
+
+A Tabela~\ref{tab:proposta-vs} compara a proposta com os trabalhos mais próximos,
+acrescentando três mecanismos: ligação ao tópico (LT), política contra a redução do
+nível de proteção (RN) e restrição chave--tópico (CT). As propriedades da proposta
+são as do desenho, ainda por confirmar na segunda parte; C e NR ficam como
+parciais porque dependem do modo escolhido (cifra ou assinatura), e Au porque, nos
+modos AES, as ordens usam uma chave de grupo (Secção~\ref{sec:limitacoes}).
+
+\begin{table}[ht]
+  \centering
+  \caption{Posicionamento da proposta face aos trabalhos relacionados mais próximos.
+    Siglas e símbolos como na Tabela~\ref{tab:comparacao}; LT ligação ao tópico;
+    RN política contra a redução do nível de proteção; CT restrição chave--tópico;
+    Com.: camadas comutáveis em tempo de execução.}
+  \label{tab:proposta-vs}
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}lL{2.8cm}cccccccccc|cccc@{}}
+    \toprule
+    \textbf{ID} & \textbf{Trabalho}
+      & \textbf{C} & \textbf{I} & \textbf{Au} & \textbf{Az} & \textbf{V} & \textbf{R} & \textbf{NR}
+      & \textbf{D} & \textbf{P} & \textbf{BnC} & \textbf{LT} & \textbf{RN} & \textbf{CT} & \textbf{Com.} \\
+    \midrule
+    \E{01} & Singh et al.~\cite{singh2015secure}
+      & \Sim & \Nr & \Nr & \Sim & \Nr & \Nr & \Nr & \Nr & \Nr & \Parc & \Nr & \Nr & \Nr & \Nr \\
+    \E{04} & Calabretta et al.~\cite{calabretta2018mqttauth}
+      & \Sim & \Sim & \Sim & \Sim & \Nr & \Nr & \Nr & \Nr & \Nr & \Nao & \Parc & \Nr & \Parc & \Nr \\
+    \E{05} & Dinculeană e Cheng~\cite{dinculeana2019vulnerabilities}
+      & \Sim & \Sim & \Nao & \Nr & \Nr & \Nao & \Nr & \Nr & \Nr & \Sim & \Nr & \Nr & \Nr & \Nr \\
+    \E{06} & Malina et al.~\cite{malina2019secure}
+      & \Parc & \Sim & \Sim & \Parc & \Parc & \Parc & \Sim & \Nr & \Parc & \Nao & \Sim & \Parc & \Parc & \Parc \\
+    \E{07} & Sadio et al.~\cite{sadio2019lightweight}
+      & \Sim & \Sim & \Sim & \Nr & \Nr & \Nr & \Nr & \Nr & \Nr & \Sim & \Nr & \Nr & \Nr & \Nr \\
+    \E{10} & Segarra et al.~\cite{segarra2020mqttz}
+      & \Sim & \Nr & \Sim & \Parc & \Nr & \Nr & \Nr & \Nr & \Nr & \Parc & \Nr & \Nr & \Nr & \Nr \\
+    \E{11} & Dahlmanns et al.~\cite{dahlmanns2021entrust}
+      & \Sim & \Sim & \Sim & \Sim & \Nr & \Sim & \Nr & \Parc & \Nr & \Sim & \Parc & \Nr & \Parc & \Nr \\
+    \E{12} & Spielvogel et al.~\cite{spielvogel2021tls}
+      & \Parc & \Parc & \Parc & \Nr & \Nr & \Nr & \Nr & \Nr & \Nr & \Nao & \Nr & \Parc & \Nr & \Nr \\
+    \E{14} & Van Glabbeek et al.~\cite{vanglabbeek2022flexible}
+      & \Parc & \Sim & \Sim & \Parc & \Parc & \Parc & \Sim & \Nr & \Parc & \Parc & \Sim & \Nr & \Nr & \Parc \\
+    \E{17} & Javadi et al.~\cite{javadi2026cmap}
+      & \Parc & \Parc & \Sim & \Nr & \Nr & \Nr & \Nr & \Nr & \Parc & \Nao & \Nr & \Nr & \Nr & \Nr \\
+    \midrule
+    \rowcolor{fundotab}
+    --- & \textbf{Proposta}
+      & \Parc & \Sim & \Parc & \Sim & \Sim & \Sim & \Parc & \Parc & \Nao & \Sim & \Sim & \Sim & \Sim & \Sim \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A proposta não supera os trabalhos relacionados em tudo: não oferece
+anonimato~\cite{buccafurri2023mqtta}, não protege o \emph{broker} com um
+TEE~\cite{segarra2020mqttz}, não oferece confidencialidade por
+atributos~\cite{singh2015secure} e não tem prova formal~\cite{javadi2026cmap}. O que
+a distingue é combinar, no mesmo recetor e sem confiar no \emph{broker},
+propriedades que os estudos analisados tratam isoladas ou só em parte
+(Secção~\ref{sec:discussao}).
+
+% ---------------------------------------------------------------------------
+\subsection{Limitações conhecidas}
+\label{sec:limitacoes}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Chaves pré-partilhadas}: a distribuição inicial assume um canal
+    seguro; um acordo de chaves por dispositivo (por exemplo, ECDH) eliminá-las-ia.
+  \item \textbf{Chave de grupo nas ordens}: nos modos AES, um atuador comprometido
+    pode forjar ordens para os outros; o modo de assinatura resolve-o.
+  \item \textbf{Estado da janela não persistente}: após um reinício, a proteção
+    contra repetição fica limitada à validade temporal. A segunda parte estudará
+    persistir a janela ou iniciar uma nova época de chaves antes de retomar o fluxo,
+    para que um reinício nunca reponha silenciosamente uma janela vazia.
+  \item \textbf{Dados falsos mas autênticos}: um dispositivo comprometido continua a
+    publicar dados falsos nos seus próprios tópicos; só a deteção e a revogação o
+    travam.
+\end{itemize}

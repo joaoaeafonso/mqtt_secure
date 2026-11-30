@@ -5,6 +5,7 @@
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <string>
 
 #include "msec/core/logger.hpp"
 #include "msec/core/pipeline.hpp"
@@ -29,6 +30,15 @@ struct EndpointStats {
 class Endpoint final {
 public:
     using ApplicationHandler = std::function<void(const Message&)>;
+    /// What is known about a rejected inbound message (its payload is gone:
+    /// the pipeline consumed it).
+    struct Rejected {
+        std::string topic;
+        bool retained{false};
+        bool duplicate{false};
+    };
+    /// Observes inbound messages a layer rejected, e.g. for metrics.
+    using RejectionHandler = std::function<void(const Rejected& message, const Error& error)>;
 
     Endpoint(std::shared_ptr<IMqttClient> client, Pipeline pipeline,
              std::shared_ptr<ILogger> logger);
@@ -46,6 +56,7 @@ public:
     [[nodiscard]] Status subscribe(std::string_view filter, QoS qos);
 
     void on_message(ApplicationHandler handler);
+    void on_rejected(RejectionHandler handler);
     [[nodiscard]] EndpointStats stats() const noexcept;
 
 private:
@@ -57,6 +68,7 @@ private:
 
     std::mutex handler_mutex_;
     ApplicationHandler app_handler_;
+    RejectionHandler rejection_handler_;
 
     std::atomic<std::uint64_t> published_{0};
     std::atomic<std::uint64_t> delivered_{0};

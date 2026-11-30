@@ -1,0 +1,261 @@
+\section{Objetivo e plano da segunda parte do projeto}
+\label{sec:plano}
+
+O objetivo da segunda parte é \textbf{medir, num Raspberry Pi, quanto custa cada
+camada em desempenho e quanto protege, isoladamente e em combinação, para
+identificar a configuração com a maior proteção e o menor impacto no desempenho.}
+Responde à lacuna L5 (Secção~\ref{sec:discussao}). Para isso, a segunda parte vai
+concluir a implementação da arquitetura da Secção~\ref{sec:proposta}, com cada camada ativável
+de forma independente, e duas ferramentas de medição: \emph{microbenchmarks} das
+camadas e um laboratório de carga com \emph{broker}, \emph{gateway}, sensores
+simulados e um atacante.
+
+% ---------------------------------------------------------------------------
+\subsection{Perguntas experimentais}
+
+\begin{enumerate}[label=\textbf{QP\arabic*.}, leftmargin=*]
+  \item Qual é o custo de cada camada num Raspberry Pi (processador, latência,
+    débito, memória, octetos)?
+  \item Que ataques impede cada camada, e quais só a combinação de camadas impede?
+  \item Como varia o custo com o tamanho da mensagem e a carga, e quando satura o
+    Raspberry Pi?
+  \item Quanto pesa a aceleração criptográfica por \emph{hardware}?
+  \item Que configurações são ótimas de Pareto, e qual recomendar para cada caso de
+    uso?
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\subsection{Configurações em estudo}
+\label{sec:configuracoes}
+
+As configurações da Tabela~\ref{tab:configuracoes} acrescentam um mecanismo de
+cada vez, para atribuir a cada passo o seu custo e benefício marginais; K10 isola o
+contributo do TLS quando o envelope já está ativo, e K11 repete K8 com
+ChaCha20-Poly1305, para comparar os dois algoritmos com e sem aceleração AES. O laboratório de carga a
+desenvolver deverá executar esta matriz de forma automática.
+
+\begin{table}[ht]
+  \centering
+  \caption{Configurações a avaliar. Transporte: TLS~1.3 com autenticação mútua por
+    certificado, palavras-passe, ACL e identificador de cliente ligado ao
+    utilizador. V validade temporal; R anti-repetição; CT restrição chave--tópico;
+    Lim.\ limitação de tráfego antes da criptografia.}
+  \label{tab:configuracoes}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lccccccL{5.0cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Transporte} & \textbf{Envelope} & \textbf{V} & \textbf{R}
+      & \textbf{CT} & \textbf{Lim.} & \textbf{O que acrescenta} \\
+    \midrule
+    K0  & --- & --- & --- & --- & --- & --- & referência, sem proteção \\
+    K1  & \Sim & --- & --- & --- & --- & --- & proteção de cada salto; quem fala com o \emph{broker} \\
+    K2  & \Sim & GMAC & --- & --- & --- & --- & integridade fim-a-fim e ligação ao tópico \\
+    K3  & \Sim & AES-GCM & --- & --- & --- & --- & + confidencialidade face ao \emph{broker} \\
+    K4  & \Sim & AES-GCM & \Sim & --- & --- & --- & + rejeição de mensagens antigas \\
+    K5  & \Sim & AES-GCM & --- & \Sim & --- & --- & + rejeição de repetições \\
+    K6  & \Sim & AES-GCM & \Sim & \Sim & --- & --- & envelope completo \\
+    K7  & \Sim & AES-GCM & \Sim & \Sim & \Sim & --- & + contenção de um dispositivo comprometido \\
+    K8  & \Sim & AES-GCM & \Sim & \Sim & \Sim & \Sim & + proteção contra inundação \\
+    K9  & \Sim & Ed25519 & \Sim & \Sim & \Sim & \Sim & troca a confidencialidade face ao \emph{broker} pelo não repúdio \\
+    \addlinespace
+    K10 & --- & AES-GCM & \Sim & \Sim & \Sim & --- & envelope completo sem TLS \\
+    K11 & \Sim & ChaCha20 & \Sim & \Sim & \Sim & \Sim & K8 com ChaCha20-Poly1305 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Plataforma experimental}
+
+A avaliação terá dois níveis. No \textbf{nível~1}, os \emph{microbenchmarks} medirão o custo de cada camada num Raspberry~Pi~5, sem
+rede, para mensagens de 16~B a 64~KiB, também com a aceleração AES desativada
+(\texttt{OPENSSL\_armcap=0}), porque muitos dispositivos IoT não a
+têm~\cite{sadio2019lightweight}; nesse caso medir-se-á também o ChaCha20-Poly1305
+(K11). No \textbf{nível~2}, o laboratório de carga acrescentará o TLS, o \emph{broker}, a rede e os
+ataques: o \emph{broker} e o \emph{gateway} no Raspberry~Pi, os sensores e o
+atacante noutras máquinas da rede local. Ambos serão repetidos num computador de
+secretária como referência.
+
+% ---------------------------------------------------------------------------
+\subsection{Métricas}
+
+A Tabela~\ref{tab:metricas} define as métricas de custo e de benefício e o nível em
+que cada uma é medida.
+
+\begin{table}[ht]
+  \centering
+  \caption{Métricas de custo e de benefício.}
+  \label{tab:metricas}
+  \small
+  \begin{tabularx}{\textwidth}{@{}L{4.3cm}YL{1.6cm}@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Definição} & \textbf{Nível} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Custo}} \\
+    Processador por mensagem & µs de CPU por mensagem (envio e receção) & 1, 2 \\
+    Latência & p50 e p99, do envio pelo sensor à entrega à aplicação & 2 \\
+    Débito máximo sustentado & maior taxa com perda $< 1\,\%$ e p99 dentro do limite & 2 \\
+    Octetos acrescentados & octetos na rede menos o conteúdo; teoricamente 53 ou 89
+      (Secção~\ref{sec:envelope}) & 1 \\
+    Memória & pico de memória residente do \emph{gateway} e do \emph{broker} & 2 \\
+    Estabelecimento de ligação & tempo de ligação (TLS e CONNECT) e custo das
+      religações & 2 \\
+    Energia (opcional) & consumo do Raspberry Pi, com medidor USB & 2 \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Benefício}} \\
+    Ataques impedidos & para cada ataque $a \in \mathcal{A}$, $\pi_a(c) = 1$ se a
+      configuração $c$ o impede & 1, 2 \\
+    Fuga de informação & fração das mensagens legítimas legível por um subscritor
+      de \texttt{\#} & 1, 2 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+O conjunto de ataques $\mathcal{A}$, a executar pelo atacante do laboratório, cobre
+as ameaças da Tabela~\ref{tab:stride}: escuta, injeção e adulteração, republicação
+noutro tópico, publicação noutro tópico com uma chave válida, repetição dentro da
+validade, entrega de uma mensagem antiga nunca recebida, redução do nível de
+proteção, falsificação pelo recetor, usurpação de identidade, inundação de
+mensagens e ocupação de ligações. A Tabela~\ref{tab:ataques}
+indica, para cada ataque, a camada que o deverá impedir e o que é preciso observar
+para atribuir a rejeição a essa camada. São expectativas do desenho, a confirmar
+ou refutar nos ensaios.
+
+\begin{table}[ht]
+  \centering
+  \caption{Ataques a ensaiar, proteção esperada e observação necessária. Todos os
+    ensaios decorrem com tráfego legítimo ativo.}
+  \label{tab:ataques}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}L{3.0cm}YY@{}}
+    \toprule
+    \textbf{Ataque} & \textbf{Proteção esperada} & \textbf{Observação necessária} \\
+    \midrule
+    Escuta na rede e no \emph{broker} & TLS protege cada salto; perante o
+      \emph{broker}, só o modo de cifra oculta o conteúdo & Separar o ponto de
+      captura; tópico, tamanho e frequência continuam visíveis \\
+    Injeção e adulteração & O envelope rejeita etiquetas e assinaturas inválidas; a
+      ACL restringe quem publica num \emph{broker} legítimo & Mensagens aceites
+      indevidamente e ações executadas na aplicação \\
+    Republicação noutro tópico & O tópico está nos dados associados
+      (Eq.~\eqref{eq:aad}) & Copiar o mesmo envelope para outro tópico, sem o recriar \\
+    Publicação noutro tópico com chave válida & Restrição chave--tópico no recetor;
+      ACL num \emph{broker} legítimo & Repetir com um \emph{broker} ativo, para
+      separar o contributo da ACL e o da restrição \\
+    Repetição dentro da validade & Janela anti-repetição; a validade temporal
+      sozinha não chega & Repetir uma mensagem recente e contar ações; verificar a
+      reordenação admissível \\
+    Mensagem antiga nunca recebida & Validade temporal; a janela sozinha pode
+      aceitá-la & Ensaiar a idade e a sequência em separado \\
+    Redução do nível de proteção & Modo nos dados associados e política do recetor &
+      Alterar o modo sem a chave; usar um modo válido mas não aceite \\
+    Falsificação pelo recetor & Só o modo de assinatura a impede; nos modos AES o
+      recetor tem a chave & Dar ao atacante o material de verificação do recetor \\
+    Usurpação de identidade & mTLS, palavras-passe e identificador de cliente ligado
+      ao utilizador & Ligar com a credencial ou o identificador de outro cliente \\
+    Inundação de mensagens & Limitação de tráfego no recetor & Processador do
+      \emph{gateway}, latência e entrega útil, também com o tópico da vítima \\
+    Ocupação de ligações~\cite{vaccari2020slowite} & Limites de ligações no
+      \emph{broker} & Ligações legítimas admitidas e tempo de recuperação \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\subsection{Critério de escolha da melhor configuração}
+\label{sec:criterio}
+
+\paragraph{Proteção.} A proteção de uma configuração $c$ é a fração ponderada dos
+ataques que impede,
+\begin{equation}
+  S(c) = \frac{\sum_{a \in \mathcal{A}} \omega_a\, \pi_a(c)}{\sum_{a \in \mathcal{A}} \omega_a},
+  \qquad 0 \le S(c) \le 1,
+  \label{eq:protecao}
+\end{equation}
+com pesos $\omega_a = 1$ por omissão.
+
+\paragraph{Custo.} Cada métrica de custo $m$ é normalizada pela configuração de
+referência K0 e agregada com pesos $v_m$ que somam 1:
+\begin{equation}
+  \operatorname{custo}(c) = \sum_{m} v_m\, r_m(c), \qquad
+  r_m(c) = \begin{cases}
+    m(c) / m(\mathrm{K0}) & \text{se valores maiores de } m \text{ são piores,}\\
+    m(\mathrm{K0}) / m(c) & \text{se valores maiores são melhores (débito),}
+  \end{cases}
+  \label{eq:custo}
+\end{equation}
+de modo que $r_m(\mathrm{K0}) = 1$ e $r_m$ cresce com o custo. Os octetos entram como
+octetos totais por mensagem, e não como octetos acrescentados, que são nulos em K0.
+Dá-se maior peso ao processador por mensagem e à latência p99, os recursos escassos
+num dispositivo restrito; os valores de $v_m$, tal como os pesos $\omega_a$, serão
+fixados antes de executar a matriz.
+
+\paragraph{Exequibilidade.} Uma configuração só é candidata se, no Raspberry Pi,
+sustentar a taxa pretendida $R_{\text{alvo}}$ com latência $p99 \le L_{\max}$. Estes
+limites dependem do cenário de aplicação e serão fixados antes de executar a
+matriz, para não serem influenciados pelos resultados.
+
+\paragraph{Requisitos por caso de uso.} Antes de comparar custos, cada caso de uso
+fixa as propriedades obrigatórias, e uma configuração que não as cumpra é excluída,
+qualquer que seja o seu custo; a falta de uma propriedade obrigatória não é
+compensada por bons resultados noutra. Consideram-se três casos:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Telemetria de conteúdo não sensível}: integridade, ligação ao tópico
+    e anti-repetição obrigatórias; a confidencialidade perante o \emph{broker} é
+    dispensável, pelo que o modo de autenticação é admissível.
+  \item \textbf{Telemetria sensível}: a confidencialidade perante o \emph{broker} é
+    obrigatória, pelo que só o modo de cifra é admissível; o modo de assinatura
+    sozinho fica excluído, porque deixa o conteúdo legível.
+  \item \textbf{Ordens a atuadores}: validade temporal, anti-repetição e restrição
+    chave--tópico obrigatórias; quando o recetor não puder forjar ordens em nome do
+    emissor, só o modo de assinatura é admissível. Se as ordens exigirem também
+    confidencialidade, nenhum dos três modos atuais cumpre ambos os requisitos,
+    o que fica registado como limitação e como possível extensão (cifra seguida de
+    assinatura).
+\end{itemize}
+Para cada caso, o critério seguinte aplica-se apenas às configurações que cumprem
+os requisitos obrigatórios.
+
+\paragraph{Escolha.} A configuração $c$ domina $c'$ se $S(c) \ge S(c')$ e
+$\operatorname{custo}(c) \le \operatorname{custo}(c')$, com pelo menos uma desigualdade estrita. As configurações
+exequíveis não dominadas formam a \emph{fronteira de Pareto} $\mathcal{P}$, e a
+configuração recomendada é a mais barata entre as que atingem a proteção máxima:
+\begin{equation}
+  c^{*} = \operatorname*{arg\,min}_{c \in \mathcal{P},\ S(c) = S_{\max}} \operatorname{custo}(c),
+  \qquad S_{\max} = \max_{c \in \mathcal{P}} S(c).
+  \label{eq:melhor}
+\end{equation}
+Reporta-se também o custo marginal $\Delta \operatorname{custo} / \Delta S$ de cada passo ao longo da
+fronteira.
+
+% ---------------------------------------------------------------------------
+\subsection{Procedimento e hipóteses}
+
+Cada configuração será repetida 10 vezes em ordem aleatória, com intervalos de
+confiança por \emph{bootstrap} sobre as execuções; se, no piloto, os intervalos forem
+demasiado largos para distinguir configurações, o número de repetições será
+aumentado. O custo marginal de uma camada
+$\ell$ numa métrica $m$ é $m(c_{\ell=1}) - m(c_{\ell=0})$, com os restantes fatores
+fixos, e a diferença das diferenças mostra se pares de camadas interagem. Os
+ataques correrão com tráfego legítimo ativo e com controlos negativos (a mesma
+configuração sem a camada em causa), para atribuir cada rejeição à camada certa.
+
+\begin{enumerate}[label=\textbf{H\arabic*.}, leftmargin=*]
+  \item O envelope AES-256-GCM terá um custo por mensagem pequeno face à latência
+    da rede.
+  \item A validade temporal, a anti-repetição e a restrição chave--tópico terão
+    custo marginal quase nulo: aumentam $S$ (Eq.~\eqref{eq:protecao}) quase sem aumentar o custo
+    (Eq.~\eqref{eq:custo}).
+  \item As assinaturas Ed25519 custarão claramente mais do que o AES-GCM por
+    mensagem, pelo que só se justificarão onde a prova de origem for necessária.
+  \item O custo do TLS concentrar-se-á no estabelecimento da ligação, como observado
+    em~\cite{prantl2021performance}.
+  \item Sob inundação, a limitação de tráfego antes da criptografia (K8) reduzirá o
+    processador gasto pelo \emph{gateway}.
+\end{enumerate}
+
+Se as hipóteses se confirmarem, a configuração recomendada será K8 (ou K11, em
+processadores sem AES em \emph{hardware}) para a telemetria, com K9 reservada às
+ordens que exigem prova de origem. É precisamente isso que a segunda parte pretende
+verificar.

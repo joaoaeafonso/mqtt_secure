@@ -1,0 +1,38 @@
+% ===========================================================================
+% Números do processo de revisão sistemática.
+%
+% Gerados por report/rsl/processar.py (pesquisas/contagens.txt) e pela triagem
+% em report/rsl/dados/. Valores ainda por obter aparecem a vermelho no PDF.
+% ===========================================================================
+
+\newcommand{\preencher}[1]{\textcolor{red}{\textbf{[#1]}}}
+
+% Registos devolvidos pela string principal, por base de dados
+\newcommand{\nIEEE}{1442}
+\newcommand{\nScopus}{2050}
+\newcommand{\nScienceDirect}{214}               % 130 + 84 (duas consultas)
+\newcommand{\nTotalIdentificados}{3706}
+
+% String secundária (revisões): IEEE 32 + Scopus 60
+\newcommand{\nSecundariaTotal}{92}
+\newcommand{\nSecundariaUnicos}{73}
+
+% Triagem (diagrama PRISMA)
+\newcommand{\nDuplicados}{1221}                % 1216 por DOI/título + 5 por título com outro DOI, detetados depois da triagem
+\newcommand{\nDuplicadosTardios}{5}
+\newcommand{\nRemovidosTipo}{40}
+\newcommand{\nTriados}{2445}                     % títulos e resumos lidos
+\newcommand{\nExcluidosTA}{1726}        % excluídos por título/resumo
+\newcommand{\nElegiveis}{719}          % elegíveis após a triagem
+\newcommand{\nExcluidosCEDois}{1}                % versão preliminar (CE2) do estudo E04
+\newcommand{\nNaoAvaliados}{698}                 % elegíveis não selecionados
+\newcommand{\nTextoIntegral}{20}                 % selecionados para leitura integral
+\newcommand{\nNaoObtidos}{3}                     % texto integral não obtido (CI4)
+\newcommand{\nIncluidos}{17}                     % estudos primários analisados (Tabela 9)
+
+% Revisões relacionadas (Secção 4; rsl/dados/revisoes-decisoes.csv)
+\newcommand{\nRevCandidatas}{121}               % secundária (73) + CE4 da principal (85), sem repetições (37)
+\newcommand{\nRevNaoRevisao}{21}                % excluídas por RV1
+\newcommand{\nRevForaObjeto}{79}                % excluídas por RV2
+\newcommand{\nRevElegiveisNaoAnalisadas}{17}    % cumprem RV1 e RV2, não analisadas
+\newcommand{\nSecundarios}{5}                    % revisões analisadas (4 + 1 por snowballing)

@@ -1,0 +1,76 @@
+\section{Comparação com os trabalhos relacionados}
+\label{sec:trabalhos}
+
+A Parte~1 posicionou a proposta face aos trabalhos mais próximos pelas
+propriedades que cada um garante (\PUm{Tabela~13}); as da proposta eram, então,
+as do desenho. Esta secção compara o que agora foi medido com o que esses
+trabalhos reportam. Os valores não são diretamente comparáveis: foram medidos
+noutras plataformas, do Arduino~UNO e do ESP8266 ao Raspberry~Pi
+(\PUm{Secção~5.3}), com outras cargas e outras métricas. Por isso, a comparação
+é sobretudo qualitativa, e só se dão valores medidos neste trabalho.
+
+\paragraph{Propriedades.} As propriedades que a Parte~1 atribuía à proposta só
+por desenho foram confirmadas pela matriz de ataques e pelos cenários
+(Secção~\ref{sec:protecao}). É o caso da ligação ao tópico (a republicação noutro
+tópico é rejeitada), da política contra a redução do nível de proteção (a
+despromoção é impedida a partir de K3) e da restrição chave--tópico. O mesmo vale
+para a validade temporal combinada com a janela anti-repetição, que nenhum dos
+estudos analisados combina (\PUm{Secção~5.3}). As três propriedades que a Parte~1
+marcava como parciais também se confirmam como tal:
+\begin{itemize}[leftmargin=*]
+  \item a confidencialidade e o não repúdio dependem do modo: só a assinatura (K9)
+    dá prova de origem, e com ela o \emph{broker} lê o conteúdo
+    (Secção~\ref{sec:ameacas});
+  \item a autenticação das ordens é parcial nos modos AES: sem ACL, um atuador
+    forja ordens para outro com a chave partilhada (Tabela~\ref{tab:cenarios}).
+\end{itemize}
+
+\paragraph{Custo do TLS.} Prantl et al.~\cite{prantl2021performance}, num
+microcontrolador, ligam o impacto do TLS sobretudo às condições da rede e à
+frequência de restabelecimento de ligações (\PUm{Secção~5.2.6}). Os resultados
+deste trabalho são coerentes com essa conclusão e quantificam-na noutra
+plataforma (H4, Secção~\ref{sec:hipoteses}). Van Glabbeek et
+al.~\cite{vanglabbeek2022flexible} reportam, face ao MQTT sobre TLS, uma redução
+de 80\,\% no \emph{overhead} de comunicação e de 40\,\% no computacional, no
+estabelecimento da ligação (\PUm{Secção~5.2.5}). Com estas medições, um ganho no
+estabelecimento conta sobretudo para dispositivos que religam com frequência.
+
+\paragraph{Proteção da mensagem.} Sadio et al.~\cite{sadio2019lightweight} cifram
+fim-a-fim com ChaCha20-Poly1305 num Arduino~UNO. Malina et
+al.~\cite{malina2019secure} e Van Glabbeek et al.\ assinam com Schnorr, e Malina
+et al.\ avaliam o custo só por contagem de operações (\PUm{Secção~5.3}). Aqui, as
+duas famílias foram medidas na mesma máquina e na mesma cadeia:
+\begin{itemize}[leftmargin=*]
+  \item o envelope AEAD custa cerca de 7~$\mu$s por mensagem no \emph{gateway};
+  \item a verificação Ed25519 custa mais 151~$\mu$s e divide o débito máximo por
+    seis (Secção~\ref{sec:custo});
+  \item sem AES em \emph{hardware}, o ChaCha20-Poly1305 é o mais barato; com ele,
+    é o AES-GCM (Secção~\ref{sec:aceleracao}).
+\end{itemize}
+Isto sustenta reservar as assinaturas para os fluxos que precisam de prova de
+origem, e escolher a cifra autenticada pelo \emph{hardware} do dispositivo.
+
+\paragraph{\emph{Broker} não confiável.} Segarra et
+al.~\cite{segarra2020mqttz} protegem o conteúdo executando o \emph{broker} num
+ambiente de execução confiável. Dahlmanns et al.~\cite{dahlmanns2021entrust} e
+Sadio et al.\ cifram fim-a-fim. O envelope dá a confidencialidade perante o
+\emph{broker} sem \emph{hardware} dedicado: um subscritor de \texttt{\#} recebe as
+mensagens, mas nenhuma é legível (Tabela~\ref{tab:cenarios}). Os cenários com
+\emph{broker} ativo mostram o limite que fica: o atraso abaixo de $\Delta_a$ e a
+supressão não são detetados. O contador por publicador do ENTRUST deteta
+duplicados e perdas (\PUm{Secção~5.2.5}), e é um caminho para fechar a deteção
+da supressão, que este recetor não faz.
+
+\paragraph{O que só este trabalho mede.} Nenhum dos estudos analisados mede, no
+mesmo ensaio, o custo de cada mecanismo e os ataques que ele impede (lacuna L5).
+Aqui, cada camada foi medida sozinha e em combinação, e os 468 ataques e os
+39 cenários com controlo negativo correram na mesma campanha que as medições de
+custo. Daí resulta o que uma comparação por propriedades não mostra:
+\begin{itemize}[leftmargin=*]
+  \item a janela anti-repetição sozinha (K5) protege menos do que a validade
+    temporal sozinha (K4);
+  \item o TLS e o envelope, sozinhos, dão a mesma proteção, mas contra ataques
+    diferentes;
+  \item as verificações que travam um dispositivo comprometido custam, juntas,
+    cerca de 2~$\mu$s por mensagem.
+\end{itemize}

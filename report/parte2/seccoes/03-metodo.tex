@@ -1,0 +1,271 @@
+\section{Método experimental}
+\label{sec:metodo}
+
+Tal como planeado, a avaliação tem dois níveis. No \textbf{nível~1}, os
+\emph{microbenchmarks} medem o tempo de processador da cadeia de camadas por
+mensagem, sem rede, para 16~B, 256~B, 4~KiB e 64~KiB. No \textbf{nível~2}, o
+\emph{broker} e o \emph{gateway} correm no Raspberry~Pi e os sensores e o atacante
+\novo{noutra máquina} da rede local.
+
+\subsection{Plataforma}
+\label{sec:plataforma}
+
+A Tabela~\ref{tab:plataforma} descreve as duas máquinas. O Raspberry~Pi~5 executa
+o \emph{broker} e o \emph{gateway}; o \emph{desktop} executa os sensores
+simulados (dois agentes) e o atacante (um agente). As duas máquinas estão ligadas
+por cabo, a 1~Gb/s, a um mesmo comutador Ethernet simples, sem router no caminho
+medido. No Raspberry~Pi, o regulador de frequência estava em
+\texttt{performance}, o arrefecimento ativo oficial estava montado e os serviços
+alheios ao ensaio (incluindo o Docker) estavam parados durante a campanha.
+
+\begin{table}[ht]
+  \centering
+  \caption{Plataforma do nível~2.}
+  \label{tab:plataforma}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}L{3.2cm}YY@{}}
+    \toprule
+    & \textbf{Raspberry~Pi~5} (\emph{broker} e \emph{gateway}) &
+      \textbf{\emph{Desktop}} (sensores e atacante) \\
+    \midrule
+    Processador & Raspberry~Pi~5 Model~B rev.~1.1 (4 núcleos Cortex-A76,
+      2,4~GHz) & AMD Ryzen~7 3700X (8 núcleos) \\
+    Memória & 8~GB & 32~GB \\
+    Armazenamento & SSD NVMe de 256~GB & -- \\
+    Sistema & Debian~13 (Raspberry~Pi OS), \emph{kernel} 6.18.60 (aarch64) &
+      Ubuntu 24.04.5, \emph{kernel} 7.0.0 \\
+    Alimentação e arrefecimento & Fonte oficial de 27~W; arrefecimento ativo
+      oficial & -- \\
+    Rede & Ethernet 1~Gb/s & Ethernet 1~Gb/s \\
+    \emph{Software} & GCC 14.2.0, CMake 3.31.6, Mosquitto 2.0.21, Python 3.13.5,
+      OpenSSL 3.5.9 & Python 3.12.3\novo{; na campanha de referência, também GCC
+      13.3.0, Mosquitto 2.0.18 e OpenSSL 3.0.13} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+O código medido é o do \emph{commit} \texttt{79c4878}, o mesmo nas duas máquinas: o
+controlador recusa agentes de outra versão. A campanha correu de 12 para 13 de
+novembro de 2026 (4~h~55~min, sem intervenção), com o ambiente gráfico do
+Raspberry~Pi desligado.
+
+\novo{Na campanha de referência (Secção~\ref{sec:referencia}), o \emph{desktop} executa tudo: o controlador, o \emph{broker} e o \emph{gateway} nos
+núcleos físicos 0 a 3 (CPU 0--3 e 8--11, os pares SMT), e os agentes nos
+núcleos 4 a 7 (CPU 4--7 e 12--15), afetados com \texttt{taskset}. O regulador
+estava em \texttt{performance}, o aumento automático de frequência desligado e o
+NTP, o Docker e o Mosquitto do sistema parados.}
+
+\paragraph{Relógios.} A latência é medida entre máquinas: o sensor escreve na
+mensagem o instante de envio e o \emph{gateway} subtrai-o do instante de entrega.
+\novo{Cada agente estima o desvio do seu relógio em relação ao do Raspberry~Pi por
+trocas de pedido e resposta no canal de controlo (duas por segundo), e os sensores
+corrigem o instante que escrevem. Dois relógios de quartzo independentes
+afastam-se a um ritmo quase constante: nos pilotos, cerca de 13~ppm, ou seja,
+0,8~ms por minuto, mais do que as latências a medir. Por isso, o desvio não é o da
+última amostra. Ajusta-se uma reta ao quarto das amostras do último minuto com
+menor tempo de ida e volta, e avalia-se essa reta no instante presente. Os relógios
+foram sincronizados por NTP antes da campanha, e o NTP foi desligado nas duas
+máquinas durante ela: enquanto corrige um desvio, o NTP altera o ritmo do relógio,
+e essa variação não é uma reta.}
+
+\subsection{Configurações}
+
+Foram medidas as doze configurações da \novo{\PUm{Tabela~14}} (K0 a K11),
+sem alterações. O nível~1 tem um perfil para K0, K2 a K7, K9 e K11; K1, K8 e K10
+só diferem das vizinhas no transporte e nos limites, que só existem no nível~2.
+
+\subsection{Métricas}
+
+A Tabela~\ref{tab:medidas} indica como cada métrica do plano foi medida.
+
+\begin{table}[ht]
+  \centering
+  \caption{Como cada métrica foi medida.}
+  \label{tab:medidas}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}L{3.8cm}Y@{}}
+    \toprule
+    \textbf{Métrica} & \textbf{Medição} \\
+    \midrule
+    Processador por mensagem & Tempo de processador do processo do \emph{gateway}
+      na janela, dividido pelas mensagens recebidas (nível~2); tempo de processador
+      por mensagem da cadeia completa (nível~1) \\
+    Latência p50 e p99 & Do instante de envio, escrito pelo sensor na mensagem, à
+      entrega depois da cadeia de camadas. O relógio de cada máquina de sensores é
+      corrigido pelo desvio estimado em relação ao do \emph{gateway} \\
+    Débito máximo sustentado & Maior taxa entregue com perda inferior a 1\,\% e
+      p99 dentro de $L_{\max}$, numa subida de carga por configuração \\
+    Octetos por mensagem & Octetos recebidos na ligação TCP do \emph{gateway} por
+      mensagem, separados em conteúdo, envelope, MQTT e restante (TLS e controlo) \\
+    Memória & Pico de memória residente do \emph{gateway} e do \emph{broker} na
+      janela \\
+    Estabelecimento de ligação & Tempo e tempo de processador de religações do
+      \emph{gateway} (TLS, CONNECT e subscrições), fora da janela de tráfego \\
+    Ataques impedidos, $\pi_a(c)$ & Cada ataque contra cada configuração, com
+      tráfego legítimo ativo; maioria sobre as repetições \\
+    Fuga de informação & Fração das mensagens legíveis por um subscritor de
+      \texttt{\#} e por um atacante na ligação do \emph{gateway} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+A energia, opcional no plano, não foi medida: não havia um medidor de potência
+entre a fonte e o Raspberry~Pi.
+
+\subsection{Ataques}
+
+O atacante do laboratório executa os ataques da \novo{\PUm{Tabela~16}. Na matriz, os
+treze ataques são numerados de A1 a A13 (legenda da Tabela~\ref{tab:protecao}).} Dois
+tipos de ensaio usam-nos de forma diferente:
+
+\begin{itemize}[leftmargin=*]
+  \item A \textbf{matriz de ataques} lança cada ataque contra cada configuração
+    completa e dá $\pi_a(c)$, de que resulta $S(c)$. Um ataque travado no
+    \emph{broker} (por exemplo, um estranho sem credenciais perante a autenticação
+    mútua) conta como impedido por essa configuração.
+  \item Os \textbf{cenários} isolam uma defesa de cada vez sobre uma base aberta e
+    emparelham cada ataque com um \emph{controlo negativo}, a mesma configuração sem
+    essa defesa, em que o ataque tem de ter sucesso. Só assim se atribui uma
+    rejeição à camada certa.
+\end{itemize}
+
+Os ataques internos partem de um dispositivo comprometido: o atacante recebe as
+chaves, a palavra-passe e o certificado de um sensor, e o sensor verdadeiro fica
+desligado enquanto o atacante o controla. Os ataques na rede usam um intermediário
+na ligação entre o \emph{broker} e o \emph{gateway}, que conta o que consegue ler
+e, em MQTT sem TLS, altera, redireciona, atrasa ou suprime mensagens, fazendo de
+\emph{broker} malicioso. A matriz de ataques correu separada das medições de
+custo, porque o intermediário na ligação do \emph{gateway} acrescenta latência.
+
+\subsection{Procedimento}
+\label{sec:procedimento}
+
+Cada configuração foi repetida 10 vezes, em ordem aleatória com semente
+registada, com 3~s de estabilização e 30~s de medição por execução, a
+1\,000~mensagens/s (50 sensores a 20~mensagens/s cada).
+
+O débito máximo foi medido por uma subida de carga, três vezes por configuração,
+em ordem aleatória: 10, 20, 50, 100, 125, 150, 200, 300, 400, 500, 600, 700, 800,
+1\,000, 1\,200 e 1\,600~mensagens/s por sensor (de 500 a 80\,000~mensagens/s no
+total), 15~s cada, parando no primeiro patamar com perda de pelo menos 1\,\%. Os
+patamares são mais densos entre 100 e 800 porque é aí que os pilotos situaram os
+limites. Depois do patamar que satura, a carga volta ao mínimo e espera-se até o
+\emph{gateway} receber apenas o que os sensores enviam: sem esta espera, as
+mensagens retidas na sobrecarga chegavam à configuração seguinte, que as rejeitava
+(outra chave, outro limite de débito) como se fossem tráfego dela.
+
+A campanha foi precedida de três pilotos (quatro configurações, três repetições,
+15~s), que serviram para fixar os patamares de carga, para confirmar os parâmetros
+do critério (Secção~\ref{sec:parametros}) e para validar o próprio instrumento: o primeiro revelou latências negativas (a deriva
+dos relógios, corrigida com a estimação descrita acima) e o segundo a
+contaminação entre patamares (corrigida com a espera). Os dados dos pilotos não são
+resultados e não entram nas tabelas. Os intervalos
+de confiança são de 95\,\%, por \emph{bootstrap} de percentis\novo{~\cite{efron1993bootstrap}} sobre as execuções.
+O custo marginal de uma camada é a diferença de medianas entre as duas
+configurações que só diferem nela, e a diferença das diferenças mede a interação
+\novo{entre duas camadas. Para uma métrica $m$,}\marcaNovo{equação nova}
+\begin{equation}
+  \begin{aligned}
+  I_{\text{val,rep}} &= \bigl[m(\mathrm{K6}) - m(\mathrm{K5})\bigr] - \bigl[m(\mathrm{K4}) - m(\mathrm{K3})\bigr],\\
+  I_{\text{TLS,env}} &= \bigl[m(\mathrm{K7}) - m(\mathrm{K10})\bigr] - \bigl[m(\mathrm{K1}) - m(\mathrm{K0})\bigr]:
+  \end{aligned}
+  \label{eq:interacao}
+\end{equation}
+\novo{o custo da validade temporal com e sem a anti-repetição, e o do TLS com e sem o
+envelope; $I = 0$ significa que as duas camadas não interagem.}
+
+Cada campanha guarda os dados brutos de todas as execuções, a ordem dos ensaios, a
+semente, a configuração completa e um registo do ambiente (código, plataforma,
+versões, temperatura e frequência do processador por execução). Todas as tabelas e
+figuras deste relatório são geradas a partir desses dados por um único comando
+(Anexo~\ref{sec:reproducao}).
+
+\subsection{Parâmetros fixados antes das medições}
+\label{sec:parametros}
+
+Os parâmetros do critério de escolha foram fixados antes da campanha: o ficheiro
+que os contém é copiado para a pasta da campanha antes da primeira medição e o seu
+resumo criptográfico fica no registo do ambiente.
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Pesos dos ataques.} Cada linha da tabela de ataques da Parte~1
+    pesa~1. Duas linhas são medidas por dois ataques cada (a escuta, na rede e no
+    \emph{broker}; a injeção e a adulteração), que pesam 0,5 cada.
+  \item \textbf{Pesos do custo.} Processador por mensagem 0,4; latência p99 0,4;
+    débito máximo, octetos por mensagem, memória do \emph{gateway} e
+    estabelecimento de ligação 0,05 cada.
+  \item \textbf{Exequibilidade.} O cenário de aplicação é a monitorização
+    industrial: um \emph{gateway} de periferia por área de uma instalação, que
+    agrega 1\,000 sensores de condição e vibração a 10~Hz e envia ordens a 100
+    atuadores, até 10 por segundo cada. Daí $R_{\text{alvo}} = 10\,000$~mensagens/s
+    para a telemetria (os dois casos de uso) e $R_{\text{alvo}} = 1\,000$~mensagens/s
+    para as ordens, com $L_{\max} = 50$~ms, um limite de tempo real não estrito
+    adequado à supervisão e ao controlo. Os pilotos serviram para confirmar que
+    nenhum dos valores coincide com o limite de uma configuração, onde o veredicto
+    mudaria de uma repetição para outra, e que $L_{\max}$ fica acima do salto de
+    latência que neles apareceu a 300--400~mensagens/s por sensor (p99 de 20 a
+    27~ms): com um limite mais apertado, o débito máximo dependeria desse salto, e
+    não da perda.
+\end{itemize}
+
+\subsection{Desvios ao plano}
+\label{sec:desvios}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Aceleração AES desligada.} O plano previa
+    \texttt{OPENSSL\_armcap=0}. Essa variável desliga todas as extensões ARM que o
+    OpenSSL usa, incluindo o NEON, de que o ChaCha20-Poly1305 depende. Um
+    dispositivo sem as extensões criptográficas tem, em geral, NEON; por isso
+    mediu-se também com \texttt{OPENSSL\_armcap=1} (só NEON), e é essa a
+    comparação usada para a QP4. Os dois resultados são apresentados.
+  \item \textbf{Estabelecimento de ligação.} O tempo de ligação medido varia em
+    degraus de cerca de 100~ms, por esperas internas da biblioteca cliente, que
+    escondem os poucos milissegundos do TLS. No custo agregado entra o tempo de
+    processador por ligação; o tempo decorrido é reportado à parte.
+  \item \textbf{Escuta no \emph{broker}.} Na matriz de ataques, este ataque é um
+    subscritor de \texttt{\#} sem credenciais. Um \emph{broker} curioso não é
+    medido por $S(c)$ (Secção~\ref{sec:ameacas}); é o requisito de
+    confidencialidade do caso de uso que o cobre.
+  \item \textbf{Dispositivo comprometido.} O sensor verdadeiro fica desligado
+    durante o ataque. Com os dois ligados, disputam a sessão MQTT e o ataque fica
+    reduzido a uma fração do tempo (Secção~\ref{sec:observacoes}).
+  \item \textbf{$R_{\text{alvo}}$ por caso de uso.} O plano previa um só
+    $R_{\text{alvo}}$. As ordens a atuadores são um fluxo muito menor do que a
+    telemetria e só o modo de assinatura (K9) dá a prova de origem que exigem;
+    com um só valor de 10\,000~mensagens/s, que K9 não sustenta, esse caso de uso
+    ficaria sem nenhuma configuração exequível por causa de um débito que as
+    ordens nunca têm. Cada caso de uso tem por isso o seu $R_{\text{alvo}}$, fixado
+    antes da campanha como os restantes parâmetros.
+  \item \textbf{Instrumento corrigido depois dos pilotos.} A estimação do desvio
+    dos relógios passou a corrigir a deriva e a subida de carga passou a esperar
+    pelo escoamento das mensagens retidas (Secção~\ref{sec:procedimento}).
+    Não muda o que se mede, só a sua exatidão.
+  \item \novo{\textbf{Plataforma de referência.} A campanha no \emph{desktop} corre numa só máquina, com a latência medida pela interface
+    local, e a sua subida de carga tem mais um patamar (2\,000~mensagens/s por
+    sensor). A etapa de custo e subida de carga falhou na execução 70 de 120 (o
+    \emph{gateway} não respondeu ao pedido de resumo; origem não determinada) e
+    foi repetida sozinha, no mesmo \emph{commit} e com os mesmos argumentos
+    (Tabela~\ref{tab:campanhas}).}
+  \item \textbf{Campanhas repetidas.} A campanha completa correu três vezes no
+    mesmo Raspberry~Pi, e só a terceira é usada. \novo{A primeira não fez a
+    subida de carga, porque um defeito no \emph{script} de automação descartava os
+    argumentos dela. Mostrou também um veredicto instável na ocupação de ligações,
+    que vinha da forma de contar as ligações retidas: contavam-se também as
+    acabadas de abrir, que o \emph{broker} ainda não tinha fechado. A segunda
+    revelou que, com os sensores noutra máquina, o atacante interno não recebia o
+    certificado do dispositivo comprometido. A chave privada de cada sensor é
+    gerada no agente e nunca sai dele; com autenticação mútua, o atacante não
+    chegava a ligar-se, e os ataques internos contavam como impedidos. O
+    laboratório passou a emitir ao atacante um certificado com o mesmo nome e da
+    mesma autoridade (para o \emph{broker}, a mesma identidade), revogado com o
+    dispositivo.} Corrigidos
+    os três defeitos, com testes, a campanha foi repetida por inteiro, para que
+    todos os resultados venham do mesmo código. As medições de custo das três
+    campanhas coincidem dentro do ruído; os veredictos da matriz de ataques das
+    duas primeiras não são válidos e não são usados.
+  \item \textbf{Calibração com a subida de carga.} A calibração de $\Delta_a$
+    usa as execuções de custo e só os patamares da subida de carga que a
+    configuração sustenta (perda inferior a 1\,\% e p99 dentro de $L_{\max}$):
+    num patamar em sobrecarga, a latência de segundos é fila de espera, não
+    entrega legítima.
+\end{itemize}
