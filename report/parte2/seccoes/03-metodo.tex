@@ -8,6 +8,7 @@ mensagem, sem rede, para 16~B, 256~B, 4~KiB e 64~KiB. No \textbf{nível~2}, o
 \novo{noutra máquina} da rede local.
 
 \subsection{Plataforma}
+\label{sec:plataforma}
 
 A Tabela~\ref{tab:plataforma} descreve as duas máquinas. O Raspberry~Pi~5 executa
 o \emph{broker} e o \emph{gateway}; o \emph{desktop} executa os sensores
@@ -137,6 +138,7 @@ e, em MQTT sem TLS, altera, redireciona, atrasa ou suprime mensagens, fazendo de
 custo, porque o intermediário na ligação do \emph{gateway} acrescenta latência.
 
 \subsection{Procedimento}
+\label{sec:procedimento}
 
 Cada configuração foi repetida 10 vezes, em ordem aleatória com semente
 registada, com 3~s de estabilização e 30~s de medição por execução, a
@@ -236,7 +238,7 @@ resumo criptográfico fica no registo do ambiente.
     antes da campanha como os restantes parâmetros.
   \item \textbf{Instrumento corrigido depois dos pilotos.} A estimação do desvio
     dos relógios passou a corrigir a deriva e a subida de carga passou a esperar
-    pelo escoamento das mensagens retidas (Secção~\ref{sec:metodo}, Procedimento).
+    pelo escoamento das mensagens retidas (Secção~\ref{sec:procedimento}).
     Não muda o que se mede, só a sua exatidão.
   \item \novo{\textbf{Plataforma de referência.} A campanha no \emph{desktop} corre numa só máquina, com a latência medida pela interface
     local, e a sua subida de carga tem mais um patamar (2\,000~mensagens/s por
@@ -266,5 +268,4 @@ resumo criptográfico fica no registo do ambiente.
     configuração sustenta (perda inferior a 1\,\% e p99 dentro de $L_{\max}$):
     num patamar em sobrecarga, a latência de segundos é fila de espera, não
     entrega legítima.
-  \item \textbf{Energia.} Não foi medida (ver acima).
 \end{itemize}

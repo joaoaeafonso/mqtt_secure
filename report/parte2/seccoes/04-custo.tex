@@ -28,6 +28,7 @@ pequeno em termos absolutos, e o que as separa é o débito máximo
 (Secção~\ref{sec:saturacao}).
 
 \subsection{Custo marginal de cada camada}
+\label{sec:marginal}
 
 \gerado{pi5/marginal}
 
@@ -193,14 +194,14 @@ plataformas; as tabelas completas estão no Anexo~\ref{sec:reproducao}.
     K8  & 41,1  & 30,5  & 30\,000 & 50\,000 \\
     K9  & 192,6 & 162,8 & 5\,000  & 6\,250 \\
     K10 & 35,2  & 27,6  & 25\,000 & 60\,000 \\
-    K11 & 42,6  & 31,0  & 30\,000 & 50\,000 \\
+    K11 & 42,6  & 30,9  & 30\,000 & 50\,000 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \paragraph{Custo à carga nominal.} As configurações formam os mesmos quatro
 grupos, pela mesma ordem: K0 (21,7~$\mu$s por mensagem), K1 e K10 (25,4 e 27,6),
-K2 a K8 e K11 (29,3 a 31,0) e K9 (162,8~$\mu$s, 7,5 vezes K0, contra 8 vezes no
+K2 a K8 e K11 (29,3 a 30,9) e K9 (162,8~$\mu$s, 7,5 vezes K0, contra 8 vezes no
 Raspberry~Pi). O \emph{gateway} gasta aqui entre 10\,\% (K0) e 27\,\% (K11) menos
 processador por mensagem. A diferença está sobretudo nas camadas: o transporte
 custa 3,7~$\mu$s (7,9 no Raspberry~Pi), o envelope 3,9 (7,3) e a assinatura

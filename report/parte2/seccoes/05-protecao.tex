@@ -135,20 +135,15 @@ defesas ao mesmo tempo, a rotação e a revogação (Secção~\ref{sec:validacao
 \subsection{Observações}
 \label{sec:observacoes}
 
-Os ensaios mostraram efeitos que a tabela de ataques da Parte~1 não previa. Os
-dois primeiros foram medidos na campanha; os \novo{dois} seguintes foram observados
+Os ensaios mostraram efeitos que a tabela de ataques da Parte~1 não previa. O
+primeiro foi medido na campanha; os dois seguintes foram observados
 durante o desenvolvimento e são evitados pelo desenho dos ensaios
 (Secção~\ref{sec:desvios}).
 
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Falsificação pelo recetor num \emph{broker} legítimo.} A ACL já
-    impede um atuador de publicar nos tópicos de ordens dos outros: na matriz,
-    K1 a K8 impedem este ataque tal como K9. A diferença entre a chave partilhada
-    e a assinatura só se observa sem ACL (116 de 121 ordens forjadas aceites com
-    AES, nenhuma com Ed25519) ou com um \emph{broker} ativo.
-  \item \textbf{Atraso e supressão.} Um \emph{broker} ativo que atrase mensagens
-    2~s (menos do que $\Delta_a$) ou que suprima metade delas não é detetado pelo
-    recetor: só se vê como latência ou como perda.
+  \item \textbf{Falsificação pelo recetor num \emph{broker} legítimo.} Com a ACL,
+    K1 a K8 impedem este ataque tal como K9; a vantagem da assinatura só se
+    observa sem ACL (Tabela~\ref{tab:cenarios}) ou com um \emph{broker} ativo.
   \item \textbf{Ocupação de ligações.} O limite de ligações protege os recursos do
     \emph{broker} e mantém os clientes já ligados, mas o atacante ocupa as vagas
     livres e os clientes novos são recusados enquanto o ataque dura. Se o
